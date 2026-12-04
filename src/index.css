@@ -10,12 +10,12 @@
   html {
     font-family: var(--font-sans);
     scroll-padding-top: 4.75rem;
-    background-color: #070B14;
+    background-color: #05070B;
     color: #F8FAFC;
   }
 
   body {
-    background-color: #070B14;
+    background-color: #05070B;
     color: #F8FAFC;
     overflow-x: hidden;
   }

@@ -66,11 +66,11 @@ export function InstallmentCalculatorPanel({
 
   return (
     <div
-      className={`rounded-2xl border border-slate-700/80 bg-[#0F172A] text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65)] ${
+      className={`rounded-2xl border border-white/15 bg-[#0D1118] text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75)] ${
         compact ? 'p-4 sm:p-5' : 'p-6 sm:p-7'
       }`}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-4">
         <div>
           <h3 className="font-display text-lg font-bold tracking-wide uppercase text-white">
             Monthly Installment Estimator (PKR)

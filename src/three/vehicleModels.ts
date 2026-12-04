@@ -5,6 +5,8 @@ export interface ExplodableEntry {
   object: THREE.Object3D;
   base: THREE.Vector3;
   offset: THREE.Vector3;
+  baseRot: THREE.Euler;
+  rotOffset: THREE.Euler;
 }
 
 export interface BuiltVehicleRig {
@@ -27,11 +29,16 @@ function registerExplodable(
   dx: number,
   dy: number,
   dz: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
 ): void {
   explodables.push({
     object,
     base: object.position.clone(),
     offset: new THREE.Vector3(dx, dy, dz),
+    baseRot: object.rotation.clone(),
+    rotOffset: new THREE.Euler(rx, ry, rz),
   });
 }
 
@@ -45,6 +52,11 @@ export function applyExplodedOffset(
       computeExplodedCoord(item.base.x, item.offset.x, factor),
       computeExplodedCoord(item.base.y, item.offset.y, factor),
       computeExplodedCoord(item.base.z, item.offset.z, factor),
+    );
+    item.object.rotation.set(
+      computeExplodedCoord(item.baseRot.x, item.rotOffset.x, factor),
+      computeExplodedCoord(item.baseRot.y, item.rotOffset.y, factor),
+      computeExplodedCoord(item.baseRot.z, item.rotOffset.z, factor),
     );
   }
 }
@@ -131,28 +143,31 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#070b14';
+    // Sleek matte charcoal photography studio cyclorama gradient
+    const grad = ctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      18,
+      size / 2,
+      size / 2,
+      size * 0.48,
+    );
+    grad.addColorStop(0, '#131922');
+    grad.addColorStop(0.42, '#0a0d13');
+    grad.addColorStop(0.85, '#06080c');
+    grad.addColorStop(1, '#05070b');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
-    ctx.lineWidth = 2;
-    const step = 64;
-    for (let x = 0; x <= size; x += step) {
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.04)';
+    ctx.lineWidth = 1;
+    for (let r = 80; r <= 230; r += 75) {
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, size);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= size; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(size, y);
+      ctx.arc(size / 2, size / 2, r, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
   const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(10, 10);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(8, maxAnisotropy);
   return tex;
@@ -168,12 +183,12 @@ export function createShowroomStage(
   const deckTex = createTurntableTexture(maxAnisotropy);
   const contactTex = createContactShadowTexture();
 
-  // Architectural showroom floor
+  // Architectural matte studio floor
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
     color: 0xffffff,
-    roughness: 0.68,
-    metalness: 0.22,
+    roughness: 0.78,
+    metalness: 0.16,
   });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(18, 48), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -185,8 +200,8 @@ export function createShowroomStage(
   const lowerPlinth = new THREE.Mesh(
     new THREE.CylinderGeometry(2.3, 2.44, 0.09, 48),
     new THREE.MeshStandardMaterial({
-      color: '#111827',
-      roughness: 0.42,
+      color: '#0a0d13',
+      roughness: 0.45,
       metalness: 0.68,
     }),
   );
@@ -209,43 +224,43 @@ export function createShowroomStage(
   deck.receiveShadow = enableShadows;
   stageGroup.add(deck);
 
-  // Recessed LED accent ring on pedestal
+  // Recessed LED accent ring on pedestal (glows cool cyan in assembly stages, crimson when complete)
   const ringMaterial = new THREE.MeshStandardMaterial({
-    color: '#D32F2F',
-    emissive: '#D32F2F',
-    emissiveIntensity: 1.45,
+    color: '#38BDF8',
+    emissive: '#38BDF8',
+    emissiveIntensity: 1.25,
     roughness: 0.2,
     metalness: 0.1,
   });
   const accentRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.1, 0.024, 12, 64),
+    new THREE.TorusGeometry(2.1, 0.022, 12, 64),
     ringMaterial,
   );
   accentRing.rotation.x = Math.PI / 2;
   accentRing.position.y = -0.055;
   stageGroup.add(accentRing);
 
-  // Architectural Overhead Showroom Gantry Halo Ring
+  // Architectural Overhead Studio Light Ring
   const gantryRingMaterial = new THREE.MeshStandardMaterial({
     color: '#f8fafc',
     emissive: '#38bdf8',
-    emissiveIntensity: 0.65,
+    emissiveIntensity: 0.75,
     roughness: 0.25,
     metalness: 0.8,
   });
   const overheadGantry = new THREE.Mesh(
-    new THREE.TorusGeometry(2.65, 0.032, 10, 56),
+    new THREE.TorusGeometry(2.65, 0.026, 10, 56),
     gantryRingMaterial,
   );
   overheadGantry.rotation.x = Math.PI / 2;
   overheadGantry.position.y = 3.05;
   stageGroup.add(overheadGantry);
 
-  // Perimeter Architectural Showroom Pillars (InstancedMesh)
-  const pillarGeo = new THREE.CylinderGeometry(0.06, 0.08, 3.6, 8);
+  // Minimal Subtle Perimeter Architectural Stanchions (InstancedMesh)
+  const pillarGeo = new THREE.CylinderGeometry(0.045, 0.06, 3.6, 8);
   const pillarMat = new THREE.MeshStandardMaterial({
-    color: '#1e293b',
-    roughness: 0.35,
+    color: '#11161f',
+    roughness: 0.42,
     metalness: 0.78,
   });
   const pillarCount = 8;
@@ -253,7 +268,7 @@ export function createShowroomStage(
   const dummy = new THREE.Object3D();
   for (let i = 0; i < pillarCount; i++) {
     const angle = (i / pillarCount) * Math.PI * 2 + Math.PI / 8;
-    const radius = 5.4;
+    const radius = 6.2;
     dummy.position.set(
       Math.cos(angle) * radius,
       1.62,
@@ -485,7 +500,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   frontWheel.position.set(0, 0.43, 0.96);
   root.add(frontWheel);
   wheels.push(frontWheel);
-  registerExplodable(explodables, frontWheel, 0, 0, 0.38);
+  registerExplodable(explodables, frontWheel, 0.12, 0.16, 0.56, 0.14, 0.28, -0.08);
 
   const rearWheel = createWheelAssembly({
     tireRadius: 0.4,
@@ -497,7 +512,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   rearWheel.position.set(0, 0.4, -0.9);
   root.add(rearWheel);
   wheels.push(rearWheel);
-  registerExplodable(explodables, rearWheel, 0, 0, -0.38);
+  registerExplodable(explodables, rearWheel, -0.12, 0.18, -0.58, -0.1, -0.22, 0.06);
 
   // Rear swingarm & monoshock
   for (const side of [-0.14, 0.14]) {
@@ -542,7 +557,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   skidPlate.rotation.x = -0.22;
   engineGroup.add(skidPlate);
   root.add(engineGroup);
-  registerExplodable(explodables, engineGroup, 0, -0.14, 0);
+  registerExplodable(explodables, engineGroup, 0, -0.16, 0, 0.04, 0.08, 0);
 
   // Crash guards
   for (const side of [-0.24, 0.24]) {
@@ -554,7 +569,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     guardBar.rotation.x = 0.55;
     guardBar.rotation.z = side > 0 ? -0.25 : 0.25;
     root.add(guardBar);
-    registerExplodable(explodables, guardBar, side > 0 ? 0.28 : -0.28, 0, 0);
+    registerExplodable(explodables, guardBar, side > 0 ? 0.4 : -0.4, 0.08, 0.1, 0, 0, side > 0 ? -0.18 : 0.18);
   }
 
   // Upswept exhaust
@@ -565,7 +580,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   exhaustPipe.position.set(0.21, 0.56, -0.58);
   exhaustPipe.rotation.x = Math.PI / 2 - 0.28;
   root.add(exhaustPipe);
-  registerExplodable(explodables, exhaustPipe, 0.28, 0, -0.12);
+  registerExplodable(explodables, exhaustPipe, 0.44, -0.04, -0.22, 0, 0.12, 0);
 
   // Frame spine
   const mainSpine = new THREE.Mesh(
@@ -604,7 +619,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   beak.rotation.x = 0.14;
   tankGroup.add(beak);
   root.add(tankGroup);
-  registerExplodable(explodables, tankGroup, 0, 0.44, 0.08);
+  registerExplodable(explodables, tankGroup, -0.08, 0.58, 0.12, -0.08, 0.12, 0.06);
 
   // Dual seat (lifts up on explode)
   const seatGroup = new THREE.Group();
@@ -623,7 +638,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   pillionSeat.rotation.x = -0.06;
   seatGroup.add(pillionSeat);
   root.add(seatGroup);
-  registerExplodable(explodables, seatGroup, 0, 0.36, -0.1);
+  registerExplodable(explodables, seatGroup, 0.08, 0.48, -0.22, 0.08, -0.1, 0);
 
   // Optional Touring Top Box
   if (palette.hasTopBox) {
@@ -709,13 +724,21 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   cowl.position.set(0, 1.08, 0.72);
   frontAssembly.add(cowl);
 
+  const headlampBezel = new THREE.Mesh(
+    new THREE.TorusGeometry(0.095, 0.016, 10, 24),
+    chromeMat,
+  );
+  headlampBezel.position.set(0, 1.07, 0.875);
+  frontAssembly.add(headlampBezel);
+
   const headlamp = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.095, 0.095, 0.06, 20),
+    new THREE.CylinderGeometry(0.088, 0.088, 0.05, 20),
     new THREE.MeshStandardMaterial({
-      color: '#ffffff',
-      emissive: '#fef3c7',
-      emissiveIntensity: 1.8,
-      roughness: 0.1,
+      color: '#fef9c3',
+      emissive: '#fde68a',
+      emissiveIntensity: 1.05,
+      roughness: 0.14,
+      metalness: 0.1,
     }),
   );
   headlamp.rotation.x = Math.PI / 2;
@@ -736,7 +759,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   windscreen.rotation.x = -0.35;
   frontAssembly.add(windscreen);
   root.add(frontAssembly);
-  registerExplodable(explodables, frontAssembly, 0, 0.18, 0.3);
+  registerExplodable(explodables, frontAssembly, 0.12, 0.26, 0.42, -0.1, 0.16, 0);
 
   groundGroupOnZero(root, explodables);
   return { group: root, wheels, explodables };
@@ -782,7 +805,7 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   frontWheel.position.set(0, 0.28, 0.72);
   root.add(frontWheel);
   wheels.push(frontWheel);
-  registerExplodable(explodables, frontWheel, 0, 0, 0.32);
+  registerExplodable(explodables, frontWheel, 0.12, 0.14, 0.44, 0.12, 0.22, -0.06);
 
   const rearWheel = createWheelAssembly({
     tireRadius: 0.28,
@@ -794,7 +817,7 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   rearWheel.position.set(0, 0.28, -0.68);
   root.add(rearWheel);
   wheels.push(rearWheel);
-  registerExplodable(explodables, rearWheel, 0, 0, -0.32);
+  registerExplodable(explodables, rearWheel, -0.12, 0.14, -0.44, -0.1, -0.18, 0.06);
 
   // Floorboard battery deck
   const batteryDeckGroup = new THREE.Group();
@@ -945,7 +968,7 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
     cockpitGroup.add(mirror);
   }
   root.add(cockpitGroup);
-  registerExplodable(explodables, cockpitGroup, 0, 0.38, 0.14);
+  registerExplodable(explodables, cockpitGroup, 0.08, 0.46, 0.2, -0.08, 0.12, 0);
 
   groundGroupOnZero(root, explodables);
   return { group: root, wheels, explodables };

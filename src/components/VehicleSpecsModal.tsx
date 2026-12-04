@@ -77,11 +77,11 @@ export function VehicleSpecsModal({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#0B1120] text-white shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/15 bg-[#080B10] text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-800 bg-[#090F1D] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 bg-[#05070B] px-6 py-4">
           <div>
             <p className="text-xs font-semibold text-[#F59E0B] uppercase">
               {vehicle.categoryLabel} · {vehicle.badgeText}
@@ -98,7 +98,7 @@ export function VehicleSpecsModal({
             type="button"
             onClick={onClose}
             aria-label="Close specifications modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-black text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -107,9 +107,9 @@ export function VehicleSpecsModal({
         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
           {/* Left: Interactive 3D Stage / Studio Photo, Color Switcher & Specs Table */}
           <div className="space-y-5 lg:col-span-6">
-            <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-[#070B14]">
+            <div className="overflow-hidden rounded-xl border border-white/15 bg-[#05070B]">
               {/* Viewport Mode Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#090F1D] px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0A0D14] px-3 py-2">
                 <div
                   role="group"
                   aria-label="Modal view mode"

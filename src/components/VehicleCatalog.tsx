@@ -65,18 +65,18 @@ export function VehicleCatalog({
     <>
       <section
         id="vehicles"
-        className="relative overflow-hidden border-b border-slate-800/80 bg-[#0B1120] py-16 text-white sm:py-20"
+        className="relative overflow-hidden border-b border-white/10 bg-[#080B10] py-16 text-white sm:py-20"
       >
         {/* Subtle 3D Perspective Floor Grid Transition */}
         <div
           aria-hidden="true"
-          className="showroom-floor-perspective pointer-events-none absolute inset-x-0 top-0 h-28 opacity-45"
+          className="showroom-floor-perspective pointer-events-none absolute inset-x-0 top-0 h-28 opacity-40"
         >
           <div className="showroom-floor-grid h-40 w-full" />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-5 border-b border-slate-800 pb-8 xl:flex-row xl:items-end">
+          <div className="flex flex-col justify-between gap-5 border-b border-white/10 pb-8 xl:flex-row xl:items-end">
             <motion.div
               initial={{ opacity: 0.96, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -95,7 +95,7 @@ export function VehicleCatalog({
             <div
               role="tablist"
               aria-label="Filter vehicles by category"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#070B14] p-1.5 xl:shrink-0"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#05070B] p-1.5 xl:shrink-0"
             >
               {FILTER_TABS.map((tab) => {
                 const isActive = activeCategory === tab.id;
@@ -176,10 +176,10 @@ export function VehicleCatalog({
                     as="article"
                     data-testid={`vehicle-card-${vehicle.id}`}
                     maxTilt={6}
-                    className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)] transition-colors hover:border-slate-600"
+                    className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0D1118] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.75)] transition-colors hover:border-white/25"
                   >
                     {/* Elevated 3D Image Pedestal */}
-                    <div className="spatial-depth-md relative border-b border-slate-800 bg-slate-100">
+                    <div className="spatial-depth-md relative border-b border-white/10 bg-slate-100">
                       <VehicleImage
                         slotId={slotId}
                         src={imgSrc}
@@ -190,7 +190,7 @@ export function VehicleCatalog({
                         type="button"
                         onClick={() => onViewIn3D(vehicle.id)}
                         aria-label={`Inspect ${vehicle.shortTitle} in 3D showroom`}
-                        className="spatial-depth-lg absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-lg bg-[#090F1D]/95 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-md ring-1 ring-white/20 transition-colors hover:bg-[#D32F2F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+                        className="spatial-depth-lg absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-black/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-md ring-1 ring-white/25 transition-colors hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
                         <Box className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
                         <span>3D View</span>
@@ -329,7 +329,7 @@ export function VehicleCatalog({
       {/* Inline PKR Installment Planner Section (#installment-plan) */}
       <section
         id="installment-plan"
-        className="overflow-x-clip border-b border-slate-800/80 bg-[#070B14] py-16 text-white sm:py-20"
+        className="overflow-x-clip border-b border-white/10 bg-[#05070B] py-16 text-white sm:py-20"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <motion.div
@@ -364,10 +364,10 @@ export function VehicleCatalog({
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setPlannerVehicleId(v.id)}
-                      className={`flex flex-col justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] ${
+                      className={`flex flex-col justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                         isSelected
-                          ? 'border-[#D32F2F] bg-[#0F172A] shadow-md ring-1 ring-[#D32F2F]/40'
-                          : 'border-slate-800 bg-slate-900/70 hover:border-slate-600 hover:bg-[#0F172A]'
+                          ? 'border-white/50 bg-[#121722] shadow-md ring-1 ring-white/25'
+                          : 'border-white/10 bg-[#0A0D14] hover:border-white/25 hover:bg-[#10141D]'
                       }`}
                     >
                       <div>

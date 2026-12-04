@@ -4,6 +4,7 @@ import {
   ORBIT_BOUNDS,
   clampExplodedFactor,
   clampOrbitDistance,
+  computeAssemblyState,
   computeExplodedCoord,
   dampScalar,
   getCameraPreset,

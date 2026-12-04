@@ -35,6 +35,9 @@ interface Showroom3DCanvasProps {
   careeraColor: CareeraColorId;
   vehicleLabel: string;
   exploded?: boolean;
+  explodeFactor?: number;
+  assemblyGlowHex?: string;
+  assemblyGlowIntensity?: number;
   autoSpin?: boolean;
   wideHeroOffset?: boolean;
   paused?: boolean;
@@ -66,6 +69,9 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       careeraColor,
       vehicleLabel,
       exploded = false,
+      explodeFactor,
+      assemblyGlowHex,
+      assemblyGlowIntensity,
       autoSpin = true,
       wideHeroOffset = false,
       paused = false,
@@ -76,6 +82,13 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
     const mountRef = useRef<HTMLDivElement | null>(null);
     const [webglError, setWebglError] = useState(false);
 
+    const resolvedExplodeTarget =
+      typeof explodeFactor === 'number'
+        ? Math.min(1, Math.max(0, explodeFactor))
+        : exploded
+          ? 1
+          : 0;
+
     const turntableRef = useRef<THREE.Group | null>(null);
     const activeVehicleRigRef = useRef<BuiltVehicleRig | null>(null);
     const stageRef = useRef<BuiltShowroomStage | null>(null);
@@ -85,8 +98,10 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
     const sceneShadowsRef = useRef<boolean>(false);
 
     const autoSpinRef = useRef<boolean>(autoSpin);
-    const explodedTargetRef = useRef<number>(exploded ? 1 : 0);
-    const explodedCurrentRef = useRef<number>(0);
+    const explodedTargetRef = useRef<number>(resolvedExplodeTarget);
+    const explodedCurrentRef = useRef<number>(resolvedExplodeTarget);
+    const glowHexRef = useRef<string | undefined>(assemblyGlowHex);
+    const glowIntensityRef = useRef<number | undefined>(assemblyGlowIntensity);
     const wideOffsetRef = useRef<boolean>(wideHeroOffset);
     const pausedRef = useRef<boolean>(paused);
     const vehicleIdRef = useRef<string>(vehicleId);
@@ -117,9 +132,29 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
     }, [autoSpin]);
 
     useEffect(() => {
-      explodedTargetRef.current = exploded ? 1 : 0;
+      explodedTargetRef.current = resolvedExplodeTarget;
       needsRenderRef.current = true;
-    }, [exploded]);
+    }, [resolvedExplodeTarget]);
+
+    useEffect(() => {
+      glowHexRef.current = assemblyGlowHex;
+      glowIntensityRef.current = assemblyGlowIntensity;
+      if (stageRef.current) {
+        const profile = getVehicle3DProfile(
+          vehicleIdRef.current,
+          careeraColorRef.current,
+        );
+        const nextHex = assemblyGlowHex ?? profile.ringGlowHex;
+        const nextIntensity = assemblyGlowIntensity ?? 1.25;
+        stageRef.current.ringMaterial.color.set(nextHex);
+        stageRef.current.ringMaterial.emissive.set(nextHex);
+        stageRef.current.ringMaterial.emissiveIntensity = nextIntensity;
+        stageRef.current.gantryRingMaterial.emissive.set(nextHex);
+        stageRef.current.gantryRingMaterial.emissiveIntensity =
+          0.55 + nextIntensity * 0.4;
+        needsRenderRef.current = true;
+      }
+    }, [assemblyGlowHex, assemblyGlowIntensity]);
 
     useEffect(() => {
       pausedRef.current = paused;
@@ -225,8 +260,8 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       );
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#070b14');
-      scene.fog = new THREE.Fog('#070b14', 8, 19);
+      scene.background = new THREE.Color('#05070b');
+      scene.fog = new THREE.Fog('#05070b', 8, 20);
 
       const initialWide =
         wideOffsetRef.current && window.innerWidth >= 1024;
@@ -324,9 +359,13 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       entranceBounceRef.current = 0;
       turntableGroup.add(initialRig.group);
       activeVehicleRigRef.current = initialRig;
-      stage.ringMaterial.color.set(initialProfile.ringGlowHex);
-      stage.ringMaterial.emissive.set(initialProfile.ringGlowHex);
-      stage.gantryRingMaterial.emissive.set(initialProfile.ringGlowHex);
+      const initialRingHex = glowHexRef.current ?? initialProfile.ringGlowHex;
+      const initialGlowInt = glowIntensityRef.current ?? 1.25;
+      stage.ringMaterial.color.set(initialRingHex);
+      stage.ringMaterial.emissive.set(initialRingHex);
+      stage.ringMaterial.emissiveIntensity = initialGlowInt;
+      stage.gantryRingMaterial.emissive.set(initialRingHex);
+      stage.gantryRingMaterial.emissiveIntensity = 0.55 + initialGlowInt * 0.4;
       builtKeyRef.current = `${vehicleIdRef.current}:${careeraColorRef.current}`;
 
       if (!isSoftwareGl) {
@@ -543,16 +582,17 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       builtKeyRef.current = nextKey;
 
       if (stageRef.current) {
-        stageRef.current.ringMaterial.color.set(profile.ringGlowHex);
-        stageRef.current.ringMaterial.emissive.set(profile.ringGlowHex);
-        stageRef.current.gantryRingMaterial.emissive.set(profile.ringGlowHex);
+        const ringHex = glowHexRef.current ?? profile.ringGlowHex;
+        stageRef.current.ringMaterial.color.set(ringHex);
+        stageRef.current.ringMaterial.emissive.set(ringHex);
+        stageRef.current.gantryRingMaterial.emissive.set(ringHex);
       }
       needsRenderRef.current = true;
     }, [vehicleId, careeraColor]);
 
     if (webglError) {
       return (
-        <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-[#070b14] p-6 text-center text-slate-300">
+        <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-[#05070b] p-6 text-center text-slate-300">
           <p className="text-sm font-semibold text-white">
             3D Viewport Unavailable on This Device
           </p>

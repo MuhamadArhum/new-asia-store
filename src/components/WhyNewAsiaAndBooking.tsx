@@ -154,7 +154,7 @@ export function WhyNewAsiaAndBooking({
   return (
     <>
       {/* 4-Column 3D Engineering Pavilion Strip */}
-      <section className="relative overflow-hidden border-b border-slate-800/80 bg-[#0B1120] py-16 text-white sm:py-20">
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#080B10] py-16 text-white sm:py-20">
         <div
           aria-hidden="true"
           className="showroom-floor-perspective pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-40"
@@ -196,7 +196,7 @@ export function WhyNewAsiaAndBooking({
                 >
                   <Tilt3DCard
                     maxTilt={7}
-                    className="h-full rounded-2xl border border-slate-800 bg-[#0F172A] p-6 shadow-xl hover:border-slate-600"
+                    className="h-full rounded-2xl border border-white/10 bg-[#0D1118] p-6 shadow-xl hover:border-white/25"
                   >
                     <div className="spatial-depth-md inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D32F2F]/20 text-[#F59E0B] ring-1 ring-[#F59E0B]/30">
                       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -218,7 +218,7 @@ export function WhyNewAsiaAndBooking({
       {/* Dealership Booking Form (#dealerships) in Unified Dark 3D Spatial Style */}
       <section
         id="dealerships"
-        className="overflow-x-clip bg-[#070B14] py-16 text-white sm:py-20"
+        className="overflow-x-clip bg-[#05070B] py-16 text-white sm:py-20"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-5">
@@ -235,7 +235,7 @@ export function WhyNewAsiaAndBooking({
               nationwide hubs.
             </p>
 
-            <div className="mt-8 space-y-4 rounded-2xl border border-slate-800 bg-[#0F172A] p-6 shadow-lg">
+            <div className="mt-8 space-y-4 rounded-2xl border border-white/10 bg-[#0D1118] p-6 shadow-lg">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Active Dealership WhatsApp Desk
@@ -273,7 +273,7 @@ export function WhyNewAsiaAndBooking({
               <form
                 noValidate
                 onSubmit={handleSubmit}
-                className="rounded-2xl border border-slate-700/80 bg-[#0F172A] p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] sm:p-8"
+                className="rounded-2xl border border-white/15 bg-[#0D1118] p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] sm:p-8"
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {/* Customer Name */}

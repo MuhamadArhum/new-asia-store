@@ -104,7 +104,6 @@ export function computeExplodedCoord(
   return base + offset * clampExplodedFactor(factor);
 }
 
-/** Frame-rate independent exponential damping helper. */
 export function dampScalar(
   current: number,
   target: number,
@@ -113,6 +112,135 @@ export function dampScalar(
 ): number {
   const safeDt = Math.min(0.1, Math.max(0, deltaSeconds));
   return current + (target - current) * (1 - Math.exp(-lambda * safeDt));
+}
+
+export interface AssemblyStageMeta {
+  index: number;
+  label: string;
+  kicker: string;
+  headline: string;
+  subline: string;
+  calloutBadge: string | null;
+  targetProgress: number;
+  explodedFactor: number;
+  glowHex: string;
+  glowIntensity: number;
+}
+
+export const ASSEMBLY_STAGES: readonly AssemblyStageMeta[] = [
+  {
+    index: 0,
+    label: 'Exploded Parts',
+    kicker: '01 / COMPONENT ARCHITECTURE',
+    headline: 'SCROLL.\nWATCH YOUR DREAM\nRIDE BUILD ITSELF.',
+    subline:
+      'Every frame weld, suspension fork, drivetrain hub, and aero fairing suspended in studio precision before final lock.',
+    calloutBadge: null,
+    targetProgress: 0,
+    explodedFactor: 1,
+    glowHex: '#94A3B8',
+    glowIntensity: 0.75,
+  },
+  {
+    index: 1,
+    label: 'Chassis & Core',
+    kicker: '02 / CHASSIS & POWERTRAIN',
+    headline: 'ENGINEERED\nAROUND A\nREINFORCED CORE.',
+    subline:
+      'Tubular steel spine, water-cooled or electric hub powertrain, and heavy-duty Pakistani road suspension converge into alignment.',
+    calloutBadge: 'CHASSIS ALIGNMENT',
+    targetProgress: 0.36,
+    explodedFactor: 0.48,
+    glowHex: '#38BDF8',
+    glowIntensity: 1.35,
+  },
+  {
+    index: 2,
+    label: 'Built Part By Part',
+    kicker: '03 / PRECISION LOCK',
+    headline: 'SCROLL.\nWATCH YOUR DREAM\nRIDE BUILD ITSELF.',
+    subline:
+      'Aero tank shrouds, digital cockpit, lighting arrays, and forged wheels seat into factory tolerance.',
+    calloutBadge: 'BUILT PART BY PART',
+    targetProgress: 0.72,
+    explodedFactor: 0.14,
+    glowHex: '#38BDF8',
+    glowIntensity: 1.85,
+  },
+  {
+    index: 3,
+    label: 'Fully Assembled',
+    kicker: '04 / READY FOR PAKISTAN ROADS',
+    headline: 'YOUR RIDE.\nFULLY ASSEMBLED.',
+    subline:
+      'Street-calibrated, torque-checked, and backed by nationwide New Asia spare parts & PKR installment plans.',
+    calloutBadge: null,
+    targetProgress: 1,
+    explodedFactor: 0,
+    glowHex: '#D32F2F',
+    glowIntensity: 1.25,
+  },
+] as const;
+
+export interface ComputedAssemblyState {
+  progress: number;
+  stageIndex: number;
+  stage: AssemblyStageMeta;
+  explodedFactor: number;
+  glowIntensity: number;
+  isCyanPhase: boolean;
+}
+
+export function clampAssemblyProgress(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Maps continuous scroll or stepper progress [0..1] to the 4-stage automotive
+ * studio assembly curve matching the DRIVE FORGE reference flow.
+ */
+export function computeAssemblyState(rawProgress: number): ComputedAssemblyState {
+  const progress = clampAssemblyProgress(rawProgress);
+
+  let stageIndex = 0;
+  if (progress >= 0.85) {
+    stageIndex = 3;
+  } else if (progress >= 0.54) {
+    stageIndex = 2;
+  } else if (progress >= 0.22) {
+    stageIndex = 1;
+  }
+
+  // Piecewise linear curve so Stage 0 lingers briefly exploded,
+  // Stages 1-2 converge briskly, and Stage 3 locks cleanly to 0.
+  let explodedFactor = 0;
+  if (progress <= 0.15) {
+    explodedFactor = 1 - (progress / 0.15) * 0.12;
+  } else if (progress <= 0.55) {
+    const t = (progress - 0.15) / 0.4;
+    explodedFactor = 0.88 - t * 0.58;
+  } else if (progress <= 0.88) {
+    const t = (progress - 0.55) / 0.33;
+    explodedFactor = 0.3 - t * 0.3;
+  } else {
+    explodedFactor = 0;
+  }
+
+  const stage = ASSEMBLY_STAGES[stageIndex];
+  const cyanPeak =
+    progress > 0.2 && progress < 0.88
+      ? Math.sin(((progress - 0.2) / 0.68) * Math.PI)
+      : 0;
+
+  return {
+    progress,
+    stageIndex,
+    stage,
+    explodedFactor: clampExplodedFactor(explodedFactor),
+    glowIntensity: Number((0.75 + cyanPeak * 1.15).toFixed(3)),
+    isCyanPhase: stageIndex === 1 || stageIndex === 2,
+  };
 }
 
 export function getVehicle3DProfile(
