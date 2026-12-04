@@ -54,7 +54,7 @@ function ShowroomAppShell() {
     adminConsoleOpen;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100">
       <Navbar
         whatsappNumber={whatsappNumber}
         onOpenSettings={() => setSettingsOpen(true)}

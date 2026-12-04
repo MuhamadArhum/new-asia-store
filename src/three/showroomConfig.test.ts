@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   ORBIT_BOUNDS,
+  clampExplodedFactor,
   clampOrbitDistance,
+  computeExplodedCoord,
   dampScalar,
   getCameraPreset,
   getVehicle3DProfile,
@@ -33,14 +35,26 @@ test('getVehicle3DProfile maps 3-wheelers and all 5 Ramza e-scooters cleanly', (
   assert.equal(getVehicle3DProfile('ramza-liberty-ultra').accentHex, '#10B981');
 });
 
-test('getCameraPreset and clampOrbitDistance enforce safe bounds', () => {
+test('getCameraPreset and clampOrbitDistance enforce safe bounds and wide hero offset', () => {
   const hero = getCameraPreset('hero');
   assert.equal(hero.position.length, 3);
   assert.ok(hero.position[1] > 0.5);
+  assert.equal(hero.target[0], 0);
+
+  const wideHero = getCameraPreset('hero', true);
+  assert.ok(wideHero.target[0] < 0);
 
   assert.equal(clampOrbitDistance(0.4), ORBIT_BOUNDS.minDistance);
   assert.equal(clampOrbitDistance(15), ORBIT_BOUNDS.maxDistance);
   assert.equal(clampOrbitDistance(4), 4);
+});
+
+test('exploded factor clamping and coordinate calculation remain bounded', () => {
+  assert.equal(clampExplodedFactor(-1), 0);
+  assert.equal(clampExplodedFactor(2), 1);
+  assert.equal(clampExplodedFactor(0.5), 0.5);
+  assert.equal(computeExplodedCoord(1.0, 0.4, 0), 1.0);
+  assert.equal(computeExplodedCoord(1.0, 0.4, 1), 1.4);
 });
 
 test('dampScalar moves monotonically toward target regardless of small delta spikes', () => {

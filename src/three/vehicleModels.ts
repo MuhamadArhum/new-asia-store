@@ -1,19 +1,56 @@
 import * as THREE from 'three';
-import { Vehicle3DPalette } from './showroomConfig';
+import { Vehicle3DPalette, computeExplodedCoord } from './showroomConfig';
+
+export interface ExplodableEntry {
+  object: THREE.Object3D;
+  base: THREE.Vector3;
+  offset: THREE.Vector3;
+}
 
 export interface BuiltVehicleRig {
   group: THREE.Group;
   wheels: THREE.Object3D[];
+  explodables: ExplodableEntry[];
 }
 
 export interface BuiltShowroomStage {
   stageGroup: THREE.Group;
   ringMaterial: THREE.MeshStandardMaterial;
+  gantryRingMaterial: THREE.MeshStandardMaterial;
+  dustPoints: THREE.Points;
   textures: THREE.Texture[];
 }
 
+function registerExplodable(
+  explodables: ExplodableEntry[],
+  object: THREE.Object3D,
+  dx: number,
+  dy: number,
+  dz: number,
+): void {
+  explodables.push({
+    object,
+    base: object.position.clone(),
+    offset: new THREE.Vector3(dx, dy, dz),
+  });
+}
+
+export function applyExplodedOffset(
+  explodables: ExplodableEntry[],
+  factor: number,
+): void {
+  for (let i = 0; i < explodables.length; i++) {
+    const item = explodables[i];
+    item.object.position.set(
+      computeExplodedCoord(item.base.x, item.offset.x, factor),
+      computeExplodedCoord(item.base.y, item.offset.y, factor),
+      computeExplodedCoord(item.base.z, item.offset.z, factor),
+    );
+  }
+}
+
 /**
- * Creates a crisp procedural radial showroom deck texture on an offscreen 2D canvas.
+ * Procedural radial showroom turntable deck texture (SRGBColorSpace).
  */
 function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
@@ -34,8 +71,7 @@ function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle concentric brushed metallic rings
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
     ctx.lineWidth = 1.5;
     for (let r = 44; r < size * 0.48; r += 26) {
       ctx.beginPath();
@@ -43,8 +79,7 @@ function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Precision tick marks around perimeter
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
     ctx.lineWidth = 2;
     const outerR = size * 0.455;
     const innerR = size * 0.43;
@@ -63,9 +98,6 @@ function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return texture;
 }
 
-/**
- * Creates a soft contact shadow radial disc texture so vehicles feel anchored even without PCF shadow maps.
- */
 function createContactShadowTexture(): THREE.CanvasTexture {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -81,8 +113,8 @@ function createContactShadowTexture(): THREE.CanvasTexture {
       size / 2,
       size * 0.48,
     );
-    grad.addColorStop(0, 'rgba(2, 6, 23, 0.72)');
-    grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.36)');
+    grad.addColorStop(0, 'rgba(2, 6, 23, 0.78)');
+    grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.38)');
     grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -92,9 +124,6 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/**
- * Creates a procedural showroom floor grid texture.
- */
 function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -102,9 +131,9 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#090f1d';
+    ctx.fillStyle = '#070b14';
     ctx.fillRect(0, 0, size, size);
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
     ctx.lineWidth = 2;
     const step = 64;
     for (let x = 0; x <= size; x += step) {
@@ -123,7 +152,7 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 8);
+  tex.repeat.set(10, 10);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(8, maxAnisotropy);
   return tex;
@@ -139,65 +168,109 @@ export function createShowroomStage(
   const deckTex = createTurntableTexture(maxAnisotropy);
   const contactTex = createContactShadowTexture();
 
-  // Studio floor plane
-  const floorGeo = new THREE.CircleGeometry(14, 48);
+  // Architectural showroom floor
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
-    roughness: 0.72,
-    metalness: 0.2,
+    color: 0xffffff,
+    roughness: 0.68,
+    metalness: 0.22,
   });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(18, 48), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.16;
+  floor.position.y = -0.18;
   floor.receiveShadow = enableShadows;
   stageGroup.add(floor);
 
   // Lower plinth step
   const lowerPlinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.26, 2.38, 0.09, 56),
+    new THREE.CylinderGeometry(2.3, 2.44, 0.09, 48),
     new THREE.MeshStandardMaterial({
       color: '#111827',
-      roughness: 0.45,
-      metalness: 0.65,
+      roughness: 0.42,
+      metalness: 0.68,
     }),
   );
-  lowerPlinth.position.y = -0.11;
+  lowerPlinth.position.y = -0.12;
   lowerPlinth.receiveShadow = enableShadows;
   stageGroup.add(lowerPlinth);
 
   // Main rotating turntable deck (top sits at y = 0)
   const deckMat = new THREE.MeshStandardMaterial({
     map: deckTex,
+    color: 0xffffff,
     roughness: 0.34,
-    metalness: 0.55,
+    metalness: 0.52,
   });
   const deck = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.05, 2.12, 0.08, 64),
+    new THREE.CylinderGeometry(2.06, 2.14, 0.08, 48),
     deckMat,
   );
   deck.position.y = -0.04;
   deck.receiveShadow = enableShadows;
   stageGroup.add(deck);
 
-  // Recessed LED accent ring
+  // Recessed LED accent ring on pedestal
   const ringMaterial = new THREE.MeshStandardMaterial({
     color: '#D32F2F',
     emissive: '#D32F2F',
-    emissiveIntensity: 1.4,
+    emissiveIntensity: 1.45,
     roughness: 0.2,
     metalness: 0.1,
   });
   const accentRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.09, 0.022, 12, 72),
+    new THREE.TorusGeometry(2.1, 0.024, 12, 64),
     ringMaterial,
   );
   accentRing.rotation.x = Math.PI / 2;
   accentRing.position.y = -0.055;
   stageGroup.add(accentRing);
 
-  // Contact shadow disc right on y = 0.004
+  // Architectural Overhead Showroom Gantry Halo Ring
+  const gantryRingMaterial = new THREE.MeshStandardMaterial({
+    color: '#f8fafc',
+    emissive: '#38bdf8',
+    emissiveIntensity: 0.65,
+    roughness: 0.25,
+    metalness: 0.8,
+  });
+  const overheadGantry = new THREE.Mesh(
+    new THREE.TorusGeometry(2.65, 0.032, 10, 56),
+    gantryRingMaterial,
+  );
+  overheadGantry.rotation.x = Math.PI / 2;
+  overheadGantry.position.y = 3.05;
+  stageGroup.add(overheadGantry);
+
+  // Perimeter Architectural Showroom Pillars (InstancedMesh)
+  const pillarGeo = new THREE.CylinderGeometry(0.06, 0.08, 3.6, 8);
+  const pillarMat = new THREE.MeshStandardMaterial({
+    color: '#1e293b',
+    roughness: 0.35,
+    metalness: 0.78,
+  });
+  const pillarCount = 8;
+  const pillars = new THREE.InstancedMesh(pillarGeo, pillarMat, pillarCount);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < pillarCount; i++) {
+    const angle = (i / pillarCount) * Math.PI * 2 + Math.PI / 8;
+    const radius = 5.4;
+    dummy.position.set(
+      Math.cos(angle) * radius,
+      1.62,
+      Math.sin(angle) * radius,
+    );
+    dummy.rotation.set(0, -angle, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    pillars.setMatrixAt(i, dummy.matrix);
+  }
+  pillars.instanceMatrix.needsUpdate = true;
+  pillars.computeBoundingSphere();
+  stageGroup.add(pillars);
+
+  // Soft contact shadow plane directly at y = 0.004
   const contactPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.4, 3.4),
+    new THREE.PlaneGeometry(3.45, 3.45),
     new THREE.MeshBasicMaterial({
       map: contactTex,
       transparent: true,
@@ -209,9 +282,33 @@ export function createShowroomStage(
   contactPlane.position.y = 0.004;
   stageGroup.add(contactPlane);
 
+  // Subtle ambient showroom dust particles for volumetric depth
+  const particleCount = 65;
+  const positions = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    const theta = ((i * 137.5) % 360) * (Math.PI / 180);
+    const r = 1.6 + ((i * 29) % 100) / 28;
+    positions[i * 3] = Math.cos(theta) * r;
+    positions[i * 3 + 1] = 0.25 + ((i * 17) % 100) / 38;
+    positions[i * 3 + 2] = Math.sin(theta) * r;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const dustMat = new THREE.PointsMaterial({
+    color: '#cbd5e1',
+    size: 0.035,
+    transparent: true,
+    opacity: 0.45,
+    depthWrite: false,
+  });
+  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  stageGroup.add(dustPoints);
+
   return {
     stageGroup,
     ringMaterial,
+    gantryRingMaterial,
+    dustPoints,
     textures: [floorTex, deckTex, contactTex],
   };
 }
@@ -225,11 +322,17 @@ function enableMeshShadows(mesh: THREE.Object3D, castShadows: boolean): void {
   });
 }
 
-function groundGroupOnZero(group: THREE.Group): void {
+function groundGroupOnZero(
+  group: THREE.Group,
+  explodables: ExplodableEntry[],
+): void {
   group.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(group);
   if (Number.isFinite(box.min.y)) {
-    group.position.y -= box.min.y;
+    const shiftY = -box.min.y;
+    group.position.y += shiftY;
+    // Update stored explodable bases if group itself was shifted (children unchanged)
+    void explodables;
   }
 }
 
@@ -263,6 +366,7 @@ function createWheelAssembly(options: {
     color: rimHex,
     roughness: 0.25,
     metalness: 0.85,
+    side: THREE.DoubleSide,
   });
   const steelMat = new THREE.MeshStandardMaterial({
     color: '#94a3b8',
@@ -270,28 +374,24 @@ function createWheelAssembly(options: {
     metalness: 0.9,
   });
 
-  // Tire oriented so wheel axis is X (rolls forward along +Z)
   const tire = new THREE.Mesh(
-    new THREE.TorusGeometry(tireRadius - tubeRadius, tubeRadius, 14, 32),
+    new THREE.TorusGeometry(tireRadius - tubeRadius, tubeRadius, 14, 30),
     rubberMat,
   );
   tire.rotation.y = Math.PI / 2;
   wheel.add(tire);
 
-  // Inner alloy / spoked rim ring
   const innerR = tireRadius - tubeRadius * 1.9;
   const rimBand = new THREE.Mesh(
-    new THREE.CylinderGeometry(innerR, innerR, tubeRadius * 1.25, 24, 1, true),
+    new THREE.CylinderGeometry(innerR, innerR, tubeRadius * 1.25, 22, 1, true),
     rimMat,
   );
   rimBand.rotation.z = Math.PI / 2;
-  rimMat.side = THREE.DoubleSide;
   wheel.add(rimBand);
 
-  // Optional rim stripe highlight
   if (accentHex) {
     const stripe = new THREE.Mesh(
-      new THREE.TorusGeometry(innerR * 0.96, 0.012, 8, 28),
+      new THREE.TorusGeometry(innerR * 0.96, 0.012, 8, 26),
       new THREE.MeshStandardMaterial({
         color: accentHex,
         roughness: 0.3,
@@ -303,7 +403,6 @@ function createWheelAssembly(options: {
     wheel.add(stripe);
   }
 
-  // Center hub
   const hubRadius = withHubMotor ? innerR * 0.52 : 0.07;
   const hub = new THREE.Mesh(
     new THREE.CylinderGeometry(hubRadius, hubRadius, tubeRadius * 1.5, 16),
@@ -318,7 +417,6 @@ function createWheelAssembly(options: {
   hub.rotation.z = Math.PI / 2;
   wheel.add(hub);
 
-  // Spokes
   const spokeGeo = new THREE.CylinderGeometry(0.011, 0.011, innerR * 1.9, 6);
   for (let i = 0; i < spokeCount; i++) {
     const angle = (i / spokeCount) * Math.PI;
@@ -327,10 +425,9 @@ function createWheelAssembly(options: {
     wheel.add(spoke);
   }
 
-  // Brake disc rotor
   if (withBrakeDisc) {
     const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(innerR * 0.62, innerR * 0.62, 0.018, 20),
+      new THREE.CylinderGeometry(innerR * 0.62, innerR * 0.62, 0.018, 18),
       steelMat,
     );
     disc.rotation.z = Math.PI / 2;
@@ -344,6 +441,7 @@ function createWheelAssembly(options: {
 function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   const root = new THREE.Group();
   const wheels: THREE.Object3D[] = [];
+  const explodables: ExplodableEntry[] = [];
 
   const paintMat = new THREE.MeshStandardMaterial({
     color: palette.primaryHex,
@@ -376,7 +474,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     metalness: 0.08,
   });
 
-  // Wheels (Front +Z, Rear -Z)
+  // Wheels
   const frontWheel = createWheelAssembly({
     tireRadius: 0.43,
     tubeRadius: 0.09,
@@ -387,6 +485,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   frontWheel.position.set(0, 0.43, 0.96);
   root.add(frontWheel);
   wheels.push(frontWheel);
+  registerExplodable(explodables, frontWheel, 0, 0, 0.38);
 
   const rearWheel = createWheelAssembly({
     tireRadius: 0.4,
@@ -398,6 +497,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   rearWheel.position.set(0, 0.4, -0.9);
   root.add(rearWheel);
   wheels.push(rearWheel);
+  registerExplodable(explodables, rearWheel, 0, 0, -0.38);
 
   // Rear swingarm & monoshock
   for (const side of [-0.14, 0.14]) {
@@ -417,13 +517,14 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   monoShock.rotation.x = -0.35;
   root.add(monoShock);
 
-  // Engine crankcase, finned cylinder & aluminum skid plate
+  // Engine unit group (drops slightly down/out on explode)
+  const engineGroup = new THREE.Group();
   const crankcase = new THREE.Mesh(
     new THREE.BoxGeometry(0.32, 0.28, 0.42),
     frameMat,
   );
   crankcase.position.set(0, 0.46, 0.04);
-  root.add(crankcase);
+  engineGroup.add(crankcase);
 
   const cylinder = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.24, 0.22),
@@ -431,7 +532,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   cylinder.position.set(0, 0.68, 0.1);
   cylinder.rotation.x = 0.18;
-  root.add(cylinder);
+  engineGroup.add(cylinder);
 
   const skidPlate = new THREE.Mesh(
     new THREE.BoxGeometry(0.3, 0.05, 0.48),
@@ -439,9 +540,11 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   skidPlate.position.set(0, 0.29, 0.14);
   skidPlate.rotation.x = -0.22;
-  root.add(skidPlate);
+  engineGroup.add(skidPlate);
+  root.add(engineGroup);
+  registerExplodable(explodables, engineGroup, 0, -0.14, 0);
 
-  // Tubular crash guards flanking tank/engine
+  // Crash guards
   for (const side of [-0.24, 0.24]) {
     const guardBar = new THREE.Mesh(
       new THREE.CylinderGeometry(0.022, 0.022, 0.46, 10),
@@ -451,9 +554,10 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     guardBar.rotation.x = 0.55;
     guardBar.rotation.z = side > 0 ? -0.25 : 0.25;
     root.add(guardBar);
+    registerExplodable(explodables, guardBar, side > 0 ? 0.28 : -0.28, 0, 0);
   }
 
-  // Upswept adventure exhaust
+  // Upswept exhaust
   const exhaustPipe = new THREE.Mesh(
     new THREE.CylinderGeometry(0.045, 0.06, 0.85, 12),
     chromeMat,
@@ -461,8 +565,9 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   exhaustPipe.position.set(0.21, 0.56, -0.58);
   exhaustPipe.rotation.x = Math.PI / 2 - 0.28;
   root.add(exhaustPipe);
+  registerExplodable(explodables, exhaustPipe, 0.28, 0, -0.12);
 
-  // Trellis frame & sculpted fuel tank
+  // Frame spine
   const mainSpine = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.14, 0.92),
     frameMat,
@@ -471,15 +576,16 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   mainSpine.rotation.x = -0.08;
   root.add(mainSpine);
 
+  // Sculpted fuel tank & fairings (lift up on explode)
+  const tankGroup = new THREE.Group();
   const tankBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.38, 0.26, 0.64),
     paintMat,
   );
   tankBody.position.set(0, 1.0, 0.24);
   tankBody.rotation.x = -0.14;
-  root.add(tankBody);
+  tankGroup.add(tankBody);
 
-  // Tank beak shrouds
   for (const side of [-0.21, 0.21]) {
     const shroud = new THREE.Mesh(
       new THREE.BoxGeometry(0.05, 0.24, 0.36),
@@ -487,25 +593,27 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     shroud.position.set(side, 0.93, 0.4);
     shroud.rotation.x = 0.25;
-    root.add(shroud);
+    tankGroup.add(shroud);
   }
 
-  // Adventure front beak fender
   const beak = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.05, 0.44),
     paintMat,
   );
   beak.position.set(0, 0.88, 0.84);
   beak.rotation.x = 0.14;
-  root.add(beak);
+  tankGroup.add(beak);
+  root.add(tankGroup);
+  registerExplodable(explodables, tankGroup, 0, 0.44, 0.08);
 
-  // Stepped dual seat
+  // Dual seat (lifts up on explode)
+  const seatGroup = new THREE.Group();
   const riderSeat = new THREE.Mesh(
     new THREE.BoxGeometry(0.29, 0.11, 0.48),
     seatMat,
   );
   riderSeat.position.set(0, 0.91, -0.26);
-  root.add(riderSeat);
+  seatGroup.add(riderSeat);
 
   const pillionSeat = new THREE.Mesh(
     new THREE.BoxGeometry(0.27, 0.1, 0.36),
@@ -513,23 +621,26 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   pillionSeat.position.set(0, 0.98, -0.66);
   pillionSeat.rotation.x = -0.06;
-  root.add(pillionSeat);
+  seatGroup.add(pillionSeat);
+  root.add(seatGroup);
+  registerExplodable(explodables, seatGroup, 0, 0.36, -0.1);
 
-  // Optional Adventure Touring Top Box & Rack
+  // Optional Touring Top Box
   if (palette.hasTopBox) {
+    const luggageGroup = new THREE.Group();
     const rack = new THREE.Mesh(
       new THREE.BoxGeometry(0.34, 0.04, 0.36),
       frameMat,
     );
     rack.position.set(0, 0.96, -0.96);
-    root.add(rack);
+    luggageGroup.add(rack);
 
     const topBox = new THREE.Mesh(
       new THREE.BoxGeometry(0.38, 0.28, 0.36),
       frameMat,
     );
     topBox.position.set(0, 1.12, -0.98);
-    root.add(topBox);
+    luggageGroup.add(topBox);
 
     const reflector = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.04, 0.02),
@@ -540,10 +651,13 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
       }),
     );
     reflector.position.set(0, 1.12, -1.165);
-    root.add(reflector);
+    luggageGroup.add(reflector);
+    root.add(luggageGroup);
+    registerExplodable(explodables, luggageGroup, 0, 0.3, -0.34);
   }
 
-  // Inverted USD Front Forks (raked forward toward front wheel)
+  // Front Rally Forks, Handlebars & Windscreen Assembly
+  const frontAssembly = new THREE.Group();
   for (const side of [-0.14, 0.14]) {
     const upperTube = new THREE.Mesh(
       new THREE.CylinderGeometry(0.036, 0.036, 0.62, 12),
@@ -551,7 +665,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     upperTube.position.set(side, 0.94, 0.72);
     upperTube.rotation.x = -0.44;
-    root.add(upperTube);
+    frontAssembly.add(upperTube);
 
     const lowerStanchion = new THREE.Mesh(
       new THREE.CylinderGeometry(0.026, 0.026, 0.48, 12),
@@ -559,17 +673,16 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     lowerStanchion.position.set(side, 0.59, 0.89);
     lowerStanchion.rotation.x = -0.44;
-    root.add(lowerStanchion);
+    frontAssembly.add(lowerStanchion);
   }
 
-  // Wide Adventure Handlebars, handguards & mirrors
   const handlebar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.02, 0.02, 0.82, 10),
     chromeMat,
   );
   handlebar.rotation.z = Math.PI / 2;
   handlebar.position.set(0, 1.24, 0.56);
-  root.add(handlebar);
+  frontAssembly.add(handlebar);
 
   for (const side of [-0.36, 0.36]) {
     const grip = new THREE.Mesh(
@@ -578,7 +691,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     grip.rotation.z = Math.PI / 2;
     grip.position.set(side, 1.24, 0.55);
-    root.add(grip);
+    frontAssembly.add(grip);
 
     const mirrorStem = new THREE.Mesh(
       new THREE.CylinderGeometry(0.01, 0.01, 0.18, 6),
@@ -586,16 +699,15 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     mirrorStem.position.set(side * 0.72, 1.33, 0.56);
     mirrorStem.rotation.z = side > 0 ? -0.3 : 0.3;
-    root.add(mirrorStem);
+    frontAssembly.add(mirrorStem);
   }
 
-  // Front Rally Tower, LED Projector Headlamp & Tall Clear Windscreen
   const cowl = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.24, 0.24),
     frameMat,
   );
   cowl.position.set(0, 1.08, 0.72);
-  root.add(cowl);
+  frontAssembly.add(cowl);
 
   const headlamp = new THREE.Mesh(
     new THREE.CylinderGeometry(0.095, 0.095, 0.06, 20),
@@ -608,7 +720,7 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   headlamp.rotation.x = Math.PI / 2;
   headlamp.position.set(0, 1.07, 0.85);
-  root.add(headlamp);
+  frontAssembly.add(headlamp);
 
   const windscreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.36, 0.025),
@@ -622,15 +734,18 @@ function buildAdventureBike(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   windscreen.position.set(0, 1.32, 0.74);
   windscreen.rotation.x = -0.35;
-  root.add(windscreen);
+  frontAssembly.add(windscreen);
+  root.add(frontAssembly);
+  registerExplodable(explodables, frontAssembly, 0, 0.18, 0.3);
 
-  groundGroupOnZero(root);
-  return { group: root, wheels };
+  groundGroupOnZero(root, explodables);
+  return { group: root, wheels, explodables };
 }
 
 function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   const root = new THREE.Group();
   const wheels: THREE.Object3D[] = [];
+  const explodables: ExplodableEntry[] = [];
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: palette.primaryHex,
@@ -658,7 +773,6 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
     metalness: 0.05,
   });
 
-  // 12" Scooter Wheels (rear with hub motor)
   const frontWheel = createWheelAssembly({
     tireRadius: 0.28,
     tubeRadius: 0.085,
@@ -668,6 +782,7 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   frontWheel.position.set(0, 0.28, 0.72);
   root.add(frontWheel);
   wheels.push(frontWheel);
+  registerExplodable(explodables, frontWheel, 0, 0, 0.32);
 
   const rearWheel = createWheelAssembly({
     tireRadius: 0.28,
@@ -679,30 +794,35 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   rearWheel.position.set(0, 0.28, -0.68);
   root.add(rearWheel);
   wheels.push(rearWheel);
+  registerExplodable(explodables, rearWheel, 0, 0, -0.32);
 
-  // Flat commuter floorboard deck & lithium battery tray
+  // Floorboard battery deck
+  const batteryDeckGroup = new THREE.Group();
   const floorboard = new THREE.Mesh(
     new THREE.BoxGeometry(0.42, 0.12, 0.72),
     trimMat,
   );
   floorboard.position.set(0, 0.3, 0.02);
-  root.add(floorboard);
+  batteryDeckGroup.add(floorboard);
 
   const sideTrim = new THREE.Mesh(
     new THREE.BoxGeometry(0.45, 0.05, 0.68),
     accentMat,
   );
   sideTrim.position.set(0, 0.27, 0.02);
-  root.add(sideTrim);
+  batteryDeckGroup.add(sideTrim);
+  root.add(batteryDeckGroup);
+  registerExplodable(explodables, batteryDeckGroup, 0, -0.1, 0);
 
-  // Curved front shield / leg apron
+  // Front shield apron
+  const frontShieldGroup = new THREE.Group();
   const apron = new THREE.Mesh(
     new THREE.BoxGeometry(0.42, 0.56, 0.22),
     bodyMat,
   );
   apron.position.set(0, 0.63, 0.53);
   apron.rotation.x = -0.24;
-  root.add(apron);
+  frontShieldGroup.add(apron);
 
   const frontFender = new THREE.Mesh(
     new THREE.BoxGeometry(0.22, 0.06, 0.34),
@@ -710,9 +830,19 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   frontFender.position.set(0, 0.5, 0.73);
   frontFender.rotation.x = 0.22;
-  root.add(frontFender);
+  frontShieldGroup.add(frontFender);
 
-  // Front fork tubes
+  const ledHeadlamp = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.08, 0.04),
+    new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      emissive: '#e0f2fe',
+      emissiveIntensity: 1.7,
+    }),
+  );
+  ledHeadlamp.position.set(0, 0.74, 0.65);
+  frontShieldGroup.add(ledHeadlamp);
+
   for (const side of [-0.1, 0.1]) {
     const fork = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.025, 0.44, 10),
@@ -720,24 +850,28 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     fork.position.set(side, 0.48, 0.64);
     fork.rotation.x = -0.26;
-    root.add(fork);
+    frontShieldGroup.add(fork);
   }
+  root.add(frontShieldGroup);
+  registerExplodable(explodables, frontShieldGroup, 0, 0.12, 0.24);
 
-  // Rear body fairing shell covering under-seat 8L storage
+  // Rear body fairing shell
   const rearBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.46, 0.36, 0.74),
     bodyMat,
   );
   rearBody.position.set(0, 0.58, -0.45);
   root.add(rearBody);
+  registerExplodable(explodables, rearBody, 0, 0.16, -0.12);
 
-  // Contoured E-Scooter Saddle + Backrest (or Cargo Rack on Yaari Plus)
+  // Saddle & Backrest / Cargo Rack (lifts cleanly on explode)
+  const seatGroup = new THREE.Group();
   const seat = new THREE.Mesh(
     new THREE.BoxGeometry(0.36, 0.12, 0.64),
     seatMat,
   );
   seat.position.set(0, 0.81, -0.42);
-  root.add(seat);
+  seatGroup.add(seat);
 
   if (palette.hasCargoRack) {
     const cargoPlatform = new THREE.Mesh(
@@ -745,14 +879,14 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
       trimMat,
     );
     cargoPlatform.position.set(0, 0.86, -0.84);
-    root.add(cargoPlatform);
+    seatGroup.add(cargoPlatform);
 
     const cargoRail = new THREE.Mesh(
       new THREE.BoxGeometry(0.48, 0.14, 0.04),
       accentMat,
     );
     cargoRail.position.set(0, 0.94, -1.03);
-    root.add(cargoRail);
+    seatGroup.add(cargoRail);
   } else {
     const backrest = new THREE.Mesh(
       new THREE.BoxGeometry(0.26, 0.22, 0.08),
@@ -760,24 +894,27 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
     );
     backrest.position.set(0, 0.96, -0.78);
     backrest.rotation.x = -0.15;
-    root.add(backrest);
+    seatGroup.add(backrest);
   }
+  root.add(seatGroup);
+  registerExplodable(explodables, seatGroup, 0, 0.42, -0.08);
 
-  // Handlebar head unit + Glowing Digital LCD screen + LED headlamp bar
+  // Handlebar head unit + Digital LCD
+  const cockpitGroup = new THREE.Group();
   const stem = new THREE.Mesh(
     new THREE.CylinderGeometry(0.04, 0.04, 0.34, 10),
     trimMat,
   );
   stem.position.set(0, 0.96, 0.44);
   stem.rotation.x = -0.2;
-  root.add(stem);
+  cockpitGroup.add(stem);
 
   const headUnit = new THREE.Mesh(
     new THREE.BoxGeometry(0.36, 0.14, 0.22),
     bodyMat,
   );
   headUnit.position.set(0, 1.12, 0.43);
-  root.add(headUnit);
+  cockpitGroup.add(headUnit);
 
   const lcdScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.16, 0.02, 0.1),
@@ -789,27 +926,15 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
   );
   lcdScreen.position.set(0, 1.195, 0.41);
   lcdScreen.rotation.x = -0.35;
-  root.add(lcdScreen);
+  cockpitGroup.add(lcdScreen);
 
-  const ledHeadlamp = new THREE.Mesh(
-    new THREE.BoxGeometry(0.24, 0.08, 0.04),
-    new THREE.MeshStandardMaterial({
-      color: '#ffffff',
-      emissive: '#e0f2fe',
-      emissiveIntensity: 1.7,
-    }),
-  );
-  ledHeadlamp.position.set(0, 0.74, 0.65);
-  root.add(ledHeadlamp);
-
-  // Wide handlebars & side mirrors
   const bar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.018, 0.018, 0.68, 8),
     chromeMat,
   );
   bar.rotation.z = Math.PI / 2;
   bar.position.set(0, 1.11, 0.41);
-  root.add(bar);
+  cockpitGroup.add(bar);
 
   for (const side of [-0.25, 0.25]) {
     const mirror = new THREE.Mesh(
@@ -817,11 +942,13 @@ function buildElectricScooter(palette: Vehicle3DPalette): BuiltVehicleRig {
       trimMat,
     );
     mirror.position.set(side, 1.24, 0.42);
-    root.add(mirror);
+    cockpitGroup.add(mirror);
   }
+  root.add(cockpitGroup);
+  registerExplodable(explodables, cockpitGroup, 0, 0.38, 0.14);
 
-  groundGroupOnZero(root);
-  return { group: root, wheels };
+  groundGroupOnZero(root, explodables);
+  return { group: root, wheels, explodables };
 }
 
 function buildThreeWheeler(
@@ -830,6 +957,7 @@ function buildThreeWheeler(
 ): BuiltVehicleRig {
   const root = new THREE.Group();
   const wheels: THREE.Object3D[] = [];
+  const explodables: ExplodableEntry[] = [];
 
   const bodyMat = new THREE.MeshStandardMaterial({
     color: palette.primaryHex,
@@ -863,7 +991,7 @@ function buildThreeWheeler(
     roughness: 0.8,
   });
 
-  // 3 Commercial Wheels: 1 front (+Z), 2 rear left/right (-Z)
+  // 3 Commercial Wheels
   const frontWheel = createWheelAssembly({
     tireRadius: 0.28,
     tubeRadius: 0.085,
@@ -873,6 +1001,7 @@ function buildThreeWheeler(
   frontWheel.position.set(0, 0.28, 1.05);
   root.add(frontWheel);
   wheels.push(frontWheel);
+  registerExplodable(explodables, frontWheel, 0, 0, 0.34);
 
   for (const side of [-0.58, 0.58]) {
     const rearWheel = createWheelAssembly({
@@ -884,9 +1013,10 @@ function buildThreeWheeler(
     rearWheel.position.set(side, 0.3, -0.78);
     root.add(rearWheel);
     wheels.push(rearWheel);
+    registerExplodable(explodables, rearWheel, side > 0 ? 0.28 : -0.28, 0, -0.15);
   }
 
-  // Heavy-duty main floor deck & rear axle housing
+  // Chassis & Drivetrain pod
   const floorDeck = new THREE.Mesh(
     new THREE.BoxGeometry(1.16, 0.12, 1.95),
     chassisMat,
@@ -894,31 +1024,31 @@ function buildThreeWheeler(
   floorDeck.position.set(0, 0.35, -0.05);
   root.add(floorDeck);
 
-  // Rear axle + EV battery bay or Euro-2 water-cooled housing
   const underPod = new THREE.Mesh(
     new THREE.BoxGeometry(0.76, 0.18, 0.62),
     enclosedCabin ? accentMat : chromeMat,
   );
   underPod.position.set(0, 0.27, -0.45);
   root.add(underPod);
+  registerExplodable(explodables, underPod, 0, -0.16, 0);
 
-  // Front Nose Cowl + Fender + Sloped Windshield
+  // Front Nose + Double Headlights + Windshield
+  const frontCabGroup = new THREE.Group();
   const frontNose = new THREE.Mesh(
     new THREE.BoxGeometry(0.72, 0.56, 0.42),
     bodyMat,
   );
   frontNose.position.set(0, 0.68, 0.86);
   frontNose.rotation.x = -0.18;
-  root.add(frontNose);
+  frontCabGroup.add(frontNose);
 
   const frontFender = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.06, 0.36),
     bodyMat,
   );
   frontFender.position.set(0, 0.51, 1.06);
-  root.add(frontFender);
+  frontCabGroup.add(frontFender);
 
-  // Double Headlight Signature Design
   for (const side of [-0.19, 0.19]) {
     const lampBezel = new THREE.Mesh(
       new THREE.CylinderGeometry(0.085, 0.085, 0.05, 16),
@@ -926,7 +1056,7 @@ function buildThreeWheeler(
     );
     lampBezel.rotation.x = Math.PI / 2;
     lampBezel.position.set(side, 0.64, 1.08);
-    root.add(lampBezel);
+    frontCabGroup.add(lampBezel);
 
     const bulb = new THREE.Mesh(
       new THREE.CylinderGeometry(0.065, 0.065, 0.06, 16),
@@ -938,19 +1068,20 @@ function buildThreeWheeler(
     );
     bulb.rotation.x = Math.PI / 2;
     bulb.position.set(side, 0.64, 1.09);
-    root.add(bulb);
+    frontCabGroup.add(bulb);
   }
 
-  // Windshield Frame + Panoramic Glass
   const windshield = new THREE.Mesh(
     new THREE.BoxGeometry(0.78, 0.58, 0.04),
     glassMat,
   );
   windshield.position.set(0, 1.24, 0.72);
   windshield.rotation.x = -0.26;
-  root.add(windshield);
+  frontCabGroup.add(windshield);
+  root.add(frontCabGroup);
+  registerExplodable(explodables, frontCabGroup, 0, 0.14, 0.28);
 
-  // Driver Bench + Rear Facing Passenger Benches (6-Seater configuration)
+  // Driver Seat & Passenger Benches
   const driverSeat = new THREE.Mesh(
     new THREE.BoxGeometry(0.48, 0.14, 0.34),
     seatMat,
@@ -966,24 +1097,25 @@ function buildThreeWheeler(
     bench.position.set(side, 0.6, -0.45);
     root.add(bench);
 
-    // Side body panel waist
     const sidePanel = new THREE.Mesh(
       new THREE.BoxGeometry(0.06, 0.46, 1.38),
       bodyMat,
     );
     sidePanel.position.set(side > 0 ? 0.58 : -0.58, 0.64, -0.38);
     root.add(sidePanel);
+    registerExplodable(explodables, sidePanel, side > 0 ? 0.26 : -0.26, 0.08, 0);
   }
 
-  // Rear Tailgate + Bumper + Accent Strip
   const rearPanel = new THREE.Mesh(
     new THREE.BoxGeometry(1.18, 0.54, 0.08),
     bodyMat,
   );
   rearPanel.position.set(0, 0.66, -1.04);
   root.add(rearPanel);
+  registerExplodable(explodables, rearPanel, 0, 0.08, -0.28);
 
-  // Canopy Pillars
+  // Canopy roof & pillars assembly (lifts smoothly upward on explode!)
+  const canopyGroup = new THREE.Group();
   const pillarCoords: [number, number][] = [
     [-0.4, 0.65],
     [0.4, 0.65],
@@ -998,10 +1130,9 @@ function buildThreeWheeler(
       enclosedCabin ? chassisMat : chromeMat,
     );
     pillar.position.set(px, 1.15, pz);
-    root.add(pillar);
+    canopyGroup.add(pillar);
   }
 
-  // Enclosed cabin clear side windows vs Open canopy
   if (enclosedCabin) {
     for (const side of [-0.57, 0.57]) {
       const sideGlass = new THREE.Mesh(
@@ -1009,27 +1140,28 @@ function buildThreeWheeler(
         glassMat,
       );
       sideGlass.position.set(side, 1.18, -0.35);
-      root.add(sideGlass);
+      canopyGroup.add(sideGlass);
     }
   }
 
-  // Roof Canopy + Brand Accent Stripe
   const roof = new THREE.Mesh(
     new THREE.BoxGeometry(1.22, 0.1, 1.98),
     enclosedCabin ? bodyMat : chassisMat,
   );
   roof.position.set(0, 1.66, -0.18);
-  root.add(roof);
+  canopyGroup.add(roof);
 
   const roofTrim = new THREE.Mesh(
     new THREE.BoxGeometry(1.25, 0.04, 1.96),
     accentMat,
   );
   roofTrim.position.set(0, 1.62, -0.18);
-  root.add(roofTrim);
+  canopyGroup.add(roofTrim);
+  root.add(canopyGroup);
+  registerExplodable(explodables, canopyGroup, 0, 0.52, 0);
 
-  groundGroupOnZero(root);
-  return { group: root, wheels };
+  groundGroupOnZero(root, explodables);
+  return { group: root, wheels, explodables };
 }
 
 export function buildVehicleModel(

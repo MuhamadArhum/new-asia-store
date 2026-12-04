@@ -26,7 +26,7 @@ export function Footer({ whatsappNumber }: FooterProps) {
 
   return (
     <>
-      <footer className="border-t border-slate-800 bg-[#0F172A] py-12 text-slate-300">
+      <footer className="border-t border-slate-800 bg-[#05080F] py-12 text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div className="flex flex-col items-start gap-2">
             <BrandLogo variant="stacked" darkSurface />

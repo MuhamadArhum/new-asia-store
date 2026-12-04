@@ -226,7 +226,7 @@ export function AccountModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
       onClick={onClose}
     >
       <div
@@ -234,7 +234,7 @@ export function AccountModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#D32F2F] uppercase">
               NEW ASIA VEHICLE · Customer &amp; Dealership Portal

@@ -7,7 +7,7 @@ const OFFICIAL_LOGO_SRC = '/assets/aistudio/main-logo_d6a97cf5.jpeg';
 
 export function BrandLogo({
   variant = 'navbar',
-  darkSurface = false,
+  darkSurface = true,
 }: BrandLogoProps) {
   if (variant === 'stacked') {
     return (
@@ -32,14 +32,16 @@ export function BrandLogo({
   }
 
   return (
-    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0">
-      <img
-        src={OFFICIAL_LOGO_SRC}
-        alt="New Asia Auto Mobiles (Pvt) Ltd Logo"
-        className="h-12 w-12 object-contain mix-blend-multiply shrink-0"
-      />
+    <span className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0">
+      <span className="inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/25 shrink-0">
+        <img
+          src={OFFICIAL_LOGO_SRC}
+          alt="New Asia Auto Mobiles (Pvt) Ltd Logo"
+          className="h-full w-full object-contain"
+        />
+      </span>
       <span
-        className={`font-display text-lg sm:text-xl font-bold tracking-[0.08em] uppercase whitespace-nowrap shrink-0 ${
+        className={`font-display text-sm sm:text-xl font-bold tracking-[0.04em] sm:tracking-[0.08em] uppercase whitespace-nowrap shrink-0 ${
           darkSurface ? 'text-white' : 'text-[#0F172A]'
         }`}
       >

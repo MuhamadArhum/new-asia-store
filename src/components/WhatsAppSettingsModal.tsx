@@ -64,7 +64,7 @@ export function WhatsAppSettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="whatsapp-settings-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
       onClick={onClose}
     >
       <div

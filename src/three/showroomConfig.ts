@@ -29,8 +29,8 @@ export interface Vehicle3DPalette {
 
 export const ORBIT_BOUNDS = {
   minDistance: 2.55,
-  maxDistance: 6.4,
-  minPolarAngle: 0.22,
+  maxDistance: 7.2,
+  minPolarAngle: 0.2,
   maxPolarAngle: Math.PI / 2 - 0.08,
 } as const;
 
@@ -38,25 +38,25 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPresetConfig> = {
   hero: {
     id: 'hero',
     label: '3/4 Hero',
-    position: [3.25, 1.85, 3.65],
+    position: [3.35, 1.85, 3.75],
     target: [0, 0.65, 0],
   },
   side: {
     id: 'side',
     label: 'Side',
-    position: [4.15, 1.15, 0.08],
+    position: [4.25, 1.15, 0.08],
     target: [0, 0.68, 0],
   },
   front: {
     id: 'front',
     label: 'Front',
-    position: [0.08, 1.25, 4.1],
+    position: [0.08, 1.25, 4.2],
     target: [0, 0.72, 0],
   },
   top: {
     id: 'top',
     label: 'Aerial',
-    position: [1.3, 4.3, 2.25],
+    position: [1.35, 4.35, 2.3],
     target: [0, 0.45, 0],
   },
 };
@@ -68,8 +68,20 @@ export const CAMERA_PRESET_ORDER: CameraPresetId[] = [
   'top',
 ];
 
-export function getCameraPreset(id: CameraPresetId): CameraPresetConfig {
-  return CAMERA_PRESETS[id] ?? CAMERA_PRESETS.hero;
+export function getCameraPreset(
+  id: CameraPresetId,
+  wideHeroOffset = false,
+): CameraPresetConfig {
+  const base = CAMERA_PRESETS[id] ?? CAMERA_PRESETS.hero;
+  if (!wideHeroOffset) {
+    return base;
+  }
+  // Shift look target slightly toward -X so the 3D vehicle sits prominently on the right-center stage
+  return {
+    ...base,
+    position: [base.position[0] - 0.85, base.position[1], base.position[2] + 0.35],
+    target: [base.target[0] - 0.95, base.target[1], base.target[2]],
+  };
 }
 
 export function clampOrbitDistance(distance: number): number {
@@ -77,6 +89,19 @@ export function clampOrbitDistance(distance: number): number {
     ORBIT_BOUNDS.maxDistance,
     Math.max(ORBIT_BOUNDS.minDistance, distance),
   );
+}
+
+export function clampExplodedFactor(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+export function computeExplodedCoord(
+  base: number,
+  offset: number,
+  factor: number,
+): number {
+  return base + offset * clampExplodedFactor(factor);
 }
 
 /** Frame-rate independent exponential damping helper. */
