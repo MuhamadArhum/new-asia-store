@@ -2,6 +2,7 @@ export type VehicleCategory =
   | 'all'
   | 'commercial'
   | 'electric'
+  | 'scooter'
   | 'adventure';
 
 export type CareeraColorId = 'red' | 'green' | 'yellow';
@@ -39,6 +40,7 @@ export interface VehicleModel {
   imageSlotId: string;
   imageSrc: string;
   imageAlt: string;
+  imageFit?: 'cover' | 'contain';
   specs: VehicleSpecRow[];
   colorVariants?: VehicleColorVariant[];
 }

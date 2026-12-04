@@ -9,6 +9,7 @@ import {
   UserPlus,
   Wrench,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useFirebase } from '../contexts/FirebaseContext';
 import {
   BookingErrors,
@@ -155,22 +156,37 @@ export function WhyNewAsiaAndBooking({
       {/* 4-Column Why Choose New Asia Strip (Dark Slate Contrast) */}
       <section className="bg-[#0F172A] py-16 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.4 }}
+            className="max-w-2xl"
+          >
             <p className="text-xs font-bold tracking-[0.16em] text-[#F59E0B] uppercase">
               Why Choose NEW ASIA VEHICLE
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-white sm:text-4xl">
               Engineered for Reliability Across Pakistan
             </h2>
-          </div>
+          </motion.div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUE_PILLARS.map((pillar) => {
+          <div className="showroom-card-perspective mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUE_PILLARS.map((pillar, index) => {
               const Icon = pillar.icon;
               return (
-                <div
+                <motion.div
                   key={pillar.title}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 transition-colors hover:border-slate-700"
+                  initial={{ opacity: 0, y: 20, rotateX: 3 }}
+                  whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={{ y: -6, rotateX: 2 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: index * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 shadow-lg hover:border-slate-600"
                 >
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D32F2F]/15 text-[#F59E0B] ring-1 ring-[#F59E0B]/25">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -181,7 +197,7 @@ export function WhyNewAsiaAndBooking({
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">
                     {pillar.description}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
           </div>

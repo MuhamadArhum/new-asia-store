@@ -53,7 +53,7 @@ export function VehicleSpecsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="specs-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
       onClick={onClose}
     >
       <div
@@ -61,7 +61,7 @@ export function VehicleSpecsModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur-sm">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">
           <div>
             <p className="text-xs font-semibold text-[#D32F2F] uppercase">
               {vehicle.categoryLabel} · {vehicle.badgeText}
@@ -92,7 +92,7 @@ export function VehicleSpecsModal({
                 slotId={displaySlotId}
                 src={displaySrc}
                 alt={displayAlt}
-                fit="cover"
+                fit={vehicle.imageFit ?? 'cover'}
               />
             </div>
 

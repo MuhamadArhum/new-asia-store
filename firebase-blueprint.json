@@ -97,7 +97,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["commercial", "electric", "adventure"]
+          "enum": ["commercial", "electric", "scooter", "adventure"]
         },
         "categoryLabel": {
           "type": "string",

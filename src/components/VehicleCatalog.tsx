@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, MessageCircle, SlidersHorizontal } from 'lucide-react';
+import { Box, Check, MessageCircle, SlidersHorizontal } from 'lucide-react';
+import { motion } from 'motion/react';
 import { ShowroomVehicle, useFirebase } from '../contexts/FirebaseContext';
 import {
   CareeraColorId,
@@ -18,14 +19,16 @@ interface VehicleCatalogProps {
   onSelectCareeraColor: (colorId: CareeraColorId) => void;
   whatsappNumber: string;
   onOpenSpecsModal: (vehicle: ShowroomVehicle) => void;
+  onViewIn3D: (vehicleId: string) => void;
   onRequireAuth: () => void;
 }
 
 const FILTER_TABS: { id: VehicleCategory; label: string }[] = [
   { id: 'all', label: 'All Vehicles' },
+  { id: 'scooter', label: 'Electric Scooters' },
   { id: 'commercial', label: 'Commercial Rickshaws' },
   { id: 'electric', label: 'Electric Mobility' },
-  { id: 'adventure', label: 'Adventure Motorcycles' },
+  { id: 'adventure', label: 'Adventure Bikes' },
 ];
 
 export function VehicleCatalog({
@@ -35,6 +38,7 @@ export function VehicleCatalog({
   onSelectCareeraColor,
   whatsappNumber,
   onOpenSpecsModal,
+  onViewIn3D,
   onRequireAuth,
 }: VehicleCatalogProps) {
   const { vehicles } = useFirebase();
@@ -60,21 +64,26 @@ export function VehicleCatalog({
     <>
       <section id="vehicles" className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 lg:flex-row lg:items-end">
-            <div>
+          <div className="flex flex-col justify-between gap-5 border-b border-slate-200 pb-8 xl:flex-row xl:items-end">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            >
               <p className="text-xs font-bold tracking-[0.16em] text-[#D32F2F] uppercase">
                 2026 Official Showroom Lineup
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-[#0F172A] sm:text-4xl">
                 Built for Commerce, Electric Efficiency &amp; Adventure
               </h2>
-            </div>
+            </motion.div>
 
-            {/* Category Filter Tabs */}
+            {/* Category Filter Tabs with Sliding Active Pill */}
             <div
               role="tablist"
               aria-label="Filter vehicles by category"
-              className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100 p-1.5"
+              className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1.5 xl:shrink-0"
             >
               {FILTER_TABS.map((tab) => {
                 const isActive = activeCategory === tab.id;
@@ -85,23 +94,29 @@ export function VehicleCatalog({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => onCategoryChange(tab.id)}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
-                      isActive
-                        ? 'bg-[#0F172A] text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-white hover:text-[#0F172A]'
+                    className={`relative rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
+                      isActive ? 'text-white' : 'text-slate-700 hover:text-[#0F172A]'
                     }`}
                   >
-                    {tab.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="catalog-category-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-[#0F172A] shadow-xs"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Vehicle Cards Grid */}
+          {/* 3D Perspective Vehicle Cards Grid */}
           <div
             data-testid="vehicle-catalog-grid"
-            className={`mt-10 grid grid-cols-1 gap-7 ${
+            className={`showroom-card-perspective mt-10 grid grid-cols-1 gap-7 ${
               visibleVehicles.length === 1
                 ? 'mx-auto max-w-xl'
                 : visibleVehicles.length === 2
@@ -109,7 +124,7 @@ export function VehicleCatalog({
                   : 'md:grid-cols-2 lg:grid-cols-3'
             }`}
           >
-            {visibleVehicles.map((vehicle) => {
+            {visibleVehicles.map((vehicle, index) => {
               const activeVariant =
                 vehicle.colorVariants?.find(
                   (c) => c.id === selectedCareeraColor,
@@ -133,24 +148,41 @@ export function VehicleCatalog({
                     : 'text-amber-700';
 
               return (
-                <article
+                <motion.article
                   key={vehicle.id}
                   data-testid={`vehicle-card-${vehicle.id}`}
-                  className="showroom-card-lift flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_-14px_rgba(15,23,42,0.12)] hover:border-slate-300 hover:shadow-[0_20px_40px_-15px_rgba(15,23,42,0.18)]"
+                  initial={{ opacity: 0, y: 20, rotateX: 3 }}
+                  whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  whileHover={{ y: -6, rotateX: 1.5 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: Math.min(index * 0.05, 0.25),
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="showroom-card-lift flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_32px_-14px_rgba(15,23,42,0.14)] hover:border-slate-300 hover:shadow-[0_24px_48px_-16px_rgba(15,23,42,0.22)]"
                 >
-                  {/* Image Slot Container (4:3) */}
-                  <div className="border-b border-slate-100 bg-slate-50">
+                  {/* Image Slot Container (4:3) + Quick 3D Inspect Button */}
+                  <div className="relative border-b border-slate-100 bg-slate-50">
                     <VehicleImage
                       slotId={slotId}
                       src={imgSrc}
                       alt={imgAlt}
-                      fit="cover"
+                      fit={vehicle.imageFit ?? 'cover'}
                     />
+                    <button
+                      type="button"
+                      onClick={() => onViewIn3D(vehicle.id)}
+                      aria-label={`Inspect ${vehicle.shortTitle} in 3D showroom`}
+                      className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg bg-[#0F172A]/90 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm ring-1 ring-white/15 transition-colors hover:bg-[#D32F2F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+                    >
+                      <Box className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                      <span>3D View</span>
+                    </button>
                   </div>
 
                   {/* Card Content */}
                   <div className="flex flex-1 flex-col p-6">
-                    {/* Unboxed Clean Typographic Metadata */}
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                       <div className="flex items-center gap-2 text-slate-500">
                         <span>{vehicle.categoryLabel}</span>
@@ -268,7 +300,7 @@ export function VehicleCatalog({
                       </a>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -281,7 +313,13 @@ export function VehicleCatalog({
         className="border-y border-slate-200 bg-[#F8FAFC] py-16 sm:py-20"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, x: -16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5"
+          >
             <p className="text-xs font-bold tracking-[0.16em] text-[#D32F2F] uppercase">
               Dealership Financing Estimator
             </p>
@@ -294,40 +332,50 @@ export function VehicleCatalog({
               dealership tenures.
             </p>
 
-            <div className="mt-6 space-y-2.5">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <div className="mt-6">
+              <span className="mb-2.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
                 Choose Vehicle Model
               </span>
-              {vehicles.map((v) => {
-                const isSelected = v.id === plannerVehicle.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setPlannerVehicleId(v.id)}
-                    className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
-                      isSelected
-                        ? 'border-[#D32F2F] bg-white shadow-sm ring-1 ring-[#D32F2F]/20'
-                        : 'border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white'
-                    }`}
-                  >
-                    <div>
-                      <p className="font-display text-base font-bold uppercase text-[#0F172A]">
-                        {v.shortTitle}
-                      </p>
-                      <p className="text-xs text-slate-500">{v.categoryLabel}</p>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-slate-800 tabular-nums">
-                      {formatPKR(v.pricePkr)}
-                    </span>
-                  </button>
-                );
-              })}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {vehicles.map((v) => {
+                  const isSelected = v.id === plannerVehicle.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setPlannerVehicleId(v.id)}
+                      className={`flex flex-col justify-between rounded-xl border px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
+                        isSelected
+                          ? 'border-[#D32F2F] bg-white shadow-sm ring-1 ring-[#D32F2F]/20'
+                          : 'border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white'
+                      }`}
+                    >
+                      <div>
+                        <p className="font-display text-sm font-bold uppercase text-[#0F172A]">
+                          {v.shortTitle}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {v.categoryLabel}
+                        </p>
+                      </div>
+                      <span className="mt-1.5 font-mono text-xs font-semibold text-slate-800 tabular-nums">
+                        {formatPKR(v.pricePkr)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, x: 16 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
             <InstallmentCalculatorPanel
               vehicle={plannerVehicle}
               variantName={plannerVariant?.name}
@@ -338,7 +386,7 @@ export function VehicleCatalog({
               whatsappNumber={whatsappNumber}
               onRequireAuth={onRequireAuth}
             />
-          </div>
+          </motion.div>
         </div>
       </section>
     </>

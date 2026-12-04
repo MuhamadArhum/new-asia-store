@@ -82,7 +82,7 @@ service cloud.firestore {
         && isValidId(data.id)
         && data.shortTitle is string && data.shortTitle.size() >= 2 && data.shortTitle.size() <= 60
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
-        && data.category in ['commercial', 'electric', 'adventure']
+        && data.category in ['commercial', 'electric', 'scooter', 'adventure']
         && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 60
         && data.badgeText is string && data.badgeText.size() >= 1 && data.badgeText.size() <= 32
         && data.badgeTone in ['crimson', 'emerald', 'amber']

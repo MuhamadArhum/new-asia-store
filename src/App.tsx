@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { AccountModal } from './components/AccountModal';
 import { AdminConsoleModal } from './components/AdminConsoleModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -19,6 +20,7 @@ import { CareeraColorId, VehicleCategory } from './utils/dealership';
 function ShowroomAppShell() {
   const { whatsappNumber, setLocalWhatsAppNumber } = useFirebase();
 
+  const [heroVehicleId, setHeroVehicleId] = useState<string>('careera-250');
   const [activeCategory, setActiveCategory] = useState<VehicleCategory>('all');
   const [selectedCareeraColor, setSelectedCareeraColor] =
     useState<CareeraColorId>('red');
@@ -35,6 +37,22 @@ function ShowroomAppShell() {
     setAccountModalState({ open: true, tab });
   };
 
+  const handleViewIn3D = (vehicleId: string) => {
+    setHeroVehicleId(vehicleId);
+    const heroEl = document.getElementById('top');
+    if (heroEl) {
+      heroEl.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const anyModalOpen =
+    Boolean(specsModalVehicle) ||
+    settingsOpen ||
+    accountModalState.open ||
+    adminConsoleOpen;
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <Navbar
@@ -47,7 +65,11 @@ function ShowroomAppShell() {
 
       <main>
         <HeroShowroom
+          activeHeroId={heroVehicleId}
+          onSelectHeroVehicle={setHeroVehicleId}
           selectedCareeraColor={selectedCareeraColor}
+          onSelectCareeraColor={setSelectedCareeraColor}
+          paused3D={anyModalOpen}
           onInspectVehicle={(vehicle) => setSpecsModalVehicle(vehicle)}
         />
 
@@ -58,6 +80,7 @@ function ShowroomAppShell() {
           onSelectCareeraColor={setSelectedCareeraColor}
           whatsappNumber={whatsappNumber}
           onOpenSpecsModal={(vehicle) => setSpecsModalVehicle(vehicle)}
+          onViewIn3D={handleViewIn3D}
           onRequireAuth={() => openAuthModal('signup')}
         />
 
@@ -110,9 +133,11 @@ function ShowroomAppShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <FirebaseProvider>
-        <ShowroomAppShell />
-      </FirebaseProvider>
+      <MotionConfig reducedMotion="user">
+        <FirebaseProvider>
+          <ShowroomAppShell />
+        </FirebaseProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }
