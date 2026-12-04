@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection validation probe (read-only single doc get)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Core Reusable Security Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'muhamadarhum425@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validators
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'city', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 24))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 50))
+        && data.role in ['customer', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminGrant(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+          'id', 'shortTitle', 'name', 'category', 'categoryLabel',
+          'badgeText', 'badgeTone', 'tagline', 'pricePkr', 'priceNote',
+          'inStock', 'heroSummary', 'imageSlotId', 'imageSrc', 'imageAlt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'shortTitle', 'name', 'category', 'categoryLabel',
+          'badgeText', 'badgeTone', 'tagline', 'pricePkr', 'priceNote',
+          'inStock', 'heroSummary', 'imageSlotId', 'imageSrc', 'imageAlt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.shortTitle is string && data.shortTitle.size() >= 2 && data.shortTitle.size() <= 60
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category in ['commercial', 'electric', 'adventure']
+        && data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 60
+        && data.badgeText is string && data.badgeText.size() >= 1 && data.badgeText.size() <= 32
+        && data.badgeTone in ['crimson', 'emerald', 'amber']
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 140
+        && data.pricePkr is number && data.pricePkr > 0 && data.pricePkr <= 50000000
+        && data.priceNote is string && data.priceNote.size() >= 2 && data.priceNote.size() <= 60
+        && data.inStock is bool
+        && data.heroSummary is string && data.heroSummary.size() >= 2 && data.heroSummary.size() <= 280
+        && data.imageSlotId is string && data.imageSlotId.size() >= 2 && data.imageSlotId.size() <= 64
+        && data.imageSrc is string && data.imageSrc.size() >= 2 && data.imageSrc.size() <= 260
+        && data.imageAlt is string && data.imageAlt.size() >= 2 && data.imageAlt.size() <= 180
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDealershipSettings(data) {
+      return data.keys().hasAll(['whatsappNumber', 'annualMarkupRate', 'updatedAt'])
+        && data.keys().hasOnly(['whatsappNumber', 'annualMarkupRate', 'showroomNotice', 'updatedAt'])
+        && data.whatsappNumber is string
+        && data.whatsappNumber.size() == 12
+        && data.whatsappNumber.matches('^923[0-9]{9}$')
+        && data.annualMarkupRate is number
+        && data.annualMarkupRate >= 0 && data.annualMarkupRate <= 0.6
+        && (!('showroomNotice' in data) || (data.showroomNotice is string && data.showroomNotice.size() <= 200))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'userId', 'customerName', 'phone', 'city', 'vehicleId',
+          'vehicleName', 'careeraColorId', 'purpose', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'customerName', 'phone', 'city', 'vehicleId',
+          'vehicleName', 'careeraColorId', 'purpose', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 50
+        && isValidId(data.vehicleId)
+        && data.vehicleName is string && data.vehicleName.size() >= 2 && data.vehicleName.size() <= 120
+        && data.careeraColorId in ['red', 'green', 'yellow']
+        && data.purpose in ['Personal', 'Commercial Fleet']
+        && data.status in ['pending', 'contacted', 'scheduled', 'completed', 'cancelled']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInstallmentRequest(data) {
+      return data.keys().hasAll([
+          'userId', 'customerEmail', 'vehicleId', 'vehicleName', 'vehiclePricePkr',
+          'downPaymentPct', 'downPaymentAmount', 'financedPrincipal',
+          'tenureMonths', 'monthlyInstallment', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'customerEmail', 'vehicleId', 'vehicleName', 'variantName', 'vehiclePricePkr',
+          'downPaymentPct', 'downPaymentAmount', 'financedPrincipal',
+          'tenureMonths', 'monthlyInstallment', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 120
+        && isValidId(data.vehicleId)
+        && data.vehicleName is string && data.vehicleName.size() >= 2 && data.vehicleName.size() <= 120
+        && (!('variantName' in data) || (data.variantName is string && data.variantName.size() <= 80))
+        && data.vehiclePricePkr is number && data.vehiclePricePkr > 0 && data.vehiclePricePkr <= 50000000
+        && data.downPaymentPct is number && data.downPaymentPct >= 20 && data.downPaymentPct <= 70
+        && data.downPaymentAmount is number && data.downPaymentAmount >= 0
+        && data.financedPrincipal is number && data.financedPrincipal >= 0
+        && data.tenureMonths in [6, 12, 18, 24, 36]
+        && data.monthlyInstallment is number && data.monthlyInstallment >= 0
+        && data.status in ['submitted', 'reviewed', 'approved', 'declined']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Users Collection (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'customer'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Admins Registry Collection
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminGrant(incoming())
+        && incoming().uid == userId
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    // Vehicles Catalog Collection (Public Read, Admin Write)
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if true;
+      allow create, update: if isValidId(vehicleId)
+        && isAdmin()
+        && isValidVehicle(incoming())
+        && incoming().id == vehicleId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(vehicleId) && isAdmin();
+    }
+
+    // Global Dealership Settings (Public Read, Admin Write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'dealership';
+      allow list: if false;
+      allow create, update: if isValidId(settingId)
+        && settingId == 'dealership'
+        && isAdmin()
+        && isValidDealershipSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Customer Booking Leads
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(bookingId)
+        && isVerifiedUser()
+        && isValidBooking(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(bookingId)
+        && isVerifiedUser()
+        && isValidBooking(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Customer Saved PKR Installment Requests
+    match /installmentRequests/{requestId} {
+      allow get: if isValidId(requestId) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid)
+      );
+      allow list: if isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidInstallmentRequest(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(requestId)
+        && isVerifiedUser()
+        && isValidInstallmentRequest(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'submitted'
+            && incoming().status == 'declined'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}
