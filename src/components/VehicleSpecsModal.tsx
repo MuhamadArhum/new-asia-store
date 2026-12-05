@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Check,
+  Disc,
   Image as ImageIcon,
   Layers,
+  Lightbulb,
   X,
 } from 'lucide-react';
 import { ShowroomVehicle } from '../contexts/FirebaseContext';
@@ -38,6 +40,8 @@ export function VehicleSpecsModal({
   const [tenureMonths, setTenureMonths] = useState(24);
   const [inspectMode, setInspectMode] = useState<'3d' | 'photo'>('3d');
   const [exploded3D, setExploded3D] = useState(false);
+  const [headlightsOn, setHeadlightsOn] = useState(true);
+  const [spinWheels, setSpinWheels] = useState(false);
   const [preset, setPreset] = useState<CameraPresetId>('hero');
   const modalCanvasRef = useRef<Showroom3DHandle | null>(null);
 
@@ -45,6 +49,8 @@ export function VehicleSpecsModal({
     if (!vehicle) return;
     setInspectMode('3d');
     setExploded3D(false);
+    setHeadlightsOn(true);
+    setSpinWheels(false);
     setPreset('hero');
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -165,9 +171,35 @@ export function VehicleSpecsModal({
                     ))}
                     <button
                       type="button"
+                      aria-pressed={headlightsOn}
+                      onClick={() => setHeadlightsOn((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
+                        headlightsOn
+                          ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
+                          : 'border-slate-700 bg-slate-900 text-slate-300'
+                      }`}
+                    >
+                      <Lightbulb className="h-3 w-3" aria-hidden="true" />
+                      <span>Lights</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={spinWheels}
+                      onClick={() => setSpinWheels((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
+                        spinWheels
+                          ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-200'
+                          : 'border-slate-700 bg-slate-900 text-slate-300'
+                      }`}
+                    >
+                      <Disc className="h-3 w-3" aria-hidden="true" />
+                      <span>Wheels</span>
+                    </button>
+                    <button
+                      type="button"
                       aria-pressed={exploded3D}
                       onClick={() => setExploded3D((prev) => !prev)}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold ${
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
                         exploded3D
                           ? 'border-[#F59E0B] bg-[#F59E0B] text-slate-950'
                           : 'border-slate-700 bg-slate-900 text-slate-200'
@@ -189,6 +221,8 @@ export function VehicleSpecsModal({
                     vehicleLabel={vehicle.shortTitle}
                     exploded={exploded3D}
                     autoSpin
+                    headlightsOn={headlightsOn}
+                    spinWheels={spinWheels}
                     wideHeroOffset={false}
                     onWebGLUnsupported={() => setInspectMode('photo')}
                   />

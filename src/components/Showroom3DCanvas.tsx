@@ -39,9 +39,37 @@ interface Showroom3DCanvasProps {
   assemblyGlowHex?: string;
   assemblyGlowIntensity?: number;
   autoSpin?: boolean;
+  headlightsOn?: boolean;
+  spinWheels?: boolean;
   wideHeroOffset?: boolean;
   paused?: boolean;
   onWebGLUnsupported?: () => void;
+}
+
+function createHeadlightFloorPoolTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(
+      size * 0.5,
+      size * 0.25,
+      6,
+      size * 0.5,
+      size * 0.52,
+      size * 0.48,
+    );
+    grad.addColorStop(0, 'rgba(224, 242, 254, 0.75)');
+    grad.addColorStop(0.45, 'rgba(186, 230, 253, 0.28)');
+    grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function detectSoftwareRenderer(): boolean {
@@ -73,6 +101,8 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       assemblyGlowHex,
       assemblyGlowIntensity,
       autoSpin = true,
+      headlightsOn = true,
+      spinWheels = false,
       wideHeroOffset = false,
       paused = false,
       onWebGLUnsupported,
@@ -92,12 +122,17 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
     const turntableRef = useRef<THREE.Group | null>(null);
     const activeVehicleRigRef = useRef<BuiltVehicleRig | null>(null);
     const stageRef = useRef<BuiltShowroomStage | null>(null);
+    const headlightBeamRef = useRef<THREE.PointLight | null>(null);
+    const beamConeMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
     const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
     const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
     const controlsRef = useRef<OrbitControls | null>(null);
     const sceneShadowsRef = useRef<boolean>(false);
 
     const autoSpinRef = useRef<boolean>(autoSpin);
+    const headlightsOnRef = useRef<boolean>(headlightsOn);
+    const spinWheelsRef = useRef<boolean>(spinWheels);
+    const wheelSpinAngleRef = useRef<number>(0);
     const explodedTargetRef = useRef<number>(resolvedExplodeTarget);
     const explodedCurrentRef = useRef<number>(resolvedExplodeTarget);
     const glowHexRef = useRef<string | undefined>(assemblyGlowHex);
@@ -130,6 +165,37 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       autoSpinRef.current = autoSpin;
       needsRenderRef.current = true;
     }, [autoSpin]);
+
+    useEffect(() => {
+      headlightsOnRef.current = headlightsOn;
+      if (activeVehicleRigRef.current) {
+        activeVehicleRigRef.current.headlightMaterials.forEach((m) => {
+          m.emissiveIntensity = headlightsOn ? 1.65 : 0.12;
+        });
+        activeVehicleRigRef.current.taillightMaterials.forEach((m) => {
+          m.emissiveIntensity = headlightsOn ? 1.5 : 0.22;
+        });
+      }
+      if (headlightBeamRef.current) {
+        headlightBeamRef.current.intensity = headlightsOn ? 1.45 : 0;
+      }
+      if (beamConeMatRef.current) {
+        beamConeMatRef.current.opacity = headlightsOn ? 0.24 : 0;
+      }
+      needsRenderRef.current = true;
+    }, [headlightsOn]);
+
+    useEffect(() => {
+      spinWheelsRef.current = spinWheels;
+      if (!spinWheels && activeVehicleRigRef.current) {
+        wheelSpinAngleRef.current = 0;
+        applyExplodedOffset(
+          activeVehicleRigRef.current.explodables,
+          explodedCurrentRef.current,
+        );
+      }
+      needsRenderRef.current = true;
+    }, [spinWheels]);
 
     useEffect(() => {
       explodedTargetRef.current = resolvedExplodeTarget;
@@ -306,6 +372,32 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       scene.add(turntableGroup);
       turntableRef.current = turntableGroup;
 
+      // Forward headlight floor & fairing illumination attached to turntable
+      const headlightBeam = new THREE.PointLight(
+        '#fef9c3',
+        headlightsOnRef.current ? 1.45 : 0,
+        3.6,
+        1.8,
+      );
+      headlightBeam.position.set(0, 0.56, 1.92);
+      turntableGroup.add(headlightBeam);
+      headlightBeamRef.current = headlightBeam;
+
+      const beamPoolTex = createHeadlightFloorPoolTexture();
+      const beamConeGeo = new THREE.PlaneGeometry(1.7, 2.25);
+      const beamConeMat = new THREE.MeshBasicMaterial({
+        map: beamPoolTex,
+        transparent: true,
+        opacity: headlightsOnRef.current ? 0.24 : 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const beamPool = new THREE.Mesh(beamConeGeo, beamConeMat);
+      beamPool.rotation.x = -Math.PI / 2;
+      beamPool.position.set(0, 0.015, 1.78);
+      turntableGroup.add(beamPool);
+      beamConeMatRef.current = beamConeMat;
+
       const stage = createShowroomStage(
         renderer.capabilities.getMaxAnisotropy(),
         !isSoftwareGl,
@@ -355,6 +447,12 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       );
       const initialRig = buildVehicleModel(initialProfile, !isSoftwareGl);
       initialRig.group.userData.baseY = initialRig.group.position.y;
+      initialRig.headlightMaterials.forEach((m) => {
+        m.emissiveIntensity = headlightsOnRef.current ? 1.65 : 0.12;
+      });
+      initialRig.taillightMaterials.forEach((m) => {
+        m.emissiveIntensity = headlightsOnRef.current ? 1.5 : 0.22;
+      });
       applyExplodedOffset(initialRig.explodables, explodedCurrentRef.current);
       entranceBounceRef.current = 0;
       turntableGroup.add(initialRig.group);
@@ -426,18 +524,40 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
           if (
             activeVehicleRigRef.current &&
             Math.abs(explodedCurrentRef.current - explodedTargetRef.current) >
-              0.002
+              0.004
           ) {
             explodedCurrentRef.current = dampScalar(
               explodedCurrentRef.current,
               explodedTargetRef.current,
-              8.5,
+              10.5,
               dt,
             );
+            if (
+              Math.abs(explodedCurrentRef.current - explodedTargetRef.current) <=
+              0.008
+            ) {
+              explodedCurrentRef.current = explodedTargetRef.current;
+            }
             applyExplodedOffset(
               activeVehicleRigRef.current.explodables,
               explodedCurrentRef.current,
             );
+            shouldDraw = true;
+          }
+
+          // Continuous rolling wheel spin animation when enabled
+          if (spinWheelsRef.current && activeVehicleRigRef.current) {
+            wheelSpinAngleRef.current =
+              (wheelSpinAngleRef.current + dt * 5.2) % (Math.PI * 2);
+            const expl = activeVehicleRigRef.current.explodables;
+            for (const wheel of activeVehicleRigRef.current.wheels) {
+              const entry = expl.find((item) => item.object === wheel);
+              const baseRotX = entry
+                ? entry.baseRot.x +
+                  entry.rotOffset.x * explodedCurrentRef.current
+                : 0;
+              wheel.rotation.x = baseRotX + wheelSpinAngleRef.current;
+            }
             shouldDraw = true;
           }
 
@@ -542,12 +662,24 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
           handleContextRestored,
         );
         if (activeVehicleRigRef.current) {
-          disposeObjectTree(activeVehicleRigRef.current.group);
+          disposeObjectTree(
+            activeVehicleRigRef.current.group,
+            activeVehicleRigRef.current.textures,
+          );
           activeVehicleRigRef.current = null;
         }
+        if (beamConeMatRef.current) {
+          beamConeGeo.dispose();
+          beamPoolTex.dispose();
+          beamConeMatRef.current.dispose();
+          beamConeMatRef.current = null;
+        }
+        headlightBeamRef.current = null;
         if (stageRef.current) {
-          disposeObjectTree(stageRef.current.stageGroup);
-          stageRef.current.textures.forEach((t) => t.dispose());
+          disposeObjectTree(
+            stageRef.current.stageGroup,
+            stageRef.current.textures,
+          );
           stageRef.current = null;
         }
         envTarget.dispose();
@@ -568,13 +700,22 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
 
       if (activeVehicleRigRef.current) {
         turntable.remove(activeVehicleRigRef.current.group);
-        disposeObjectTree(activeVehicleRigRef.current.group);
+        disposeObjectTree(
+          activeVehicleRigRef.current.group,
+          activeVehicleRigRef.current.textures,
+        );
         activeVehicleRigRef.current = null;
       }
 
       const profile = getVehicle3DProfile(vehicleId, careeraColor);
       const builtRig = buildVehicleModel(profile, sceneShadowsRef.current);
       builtRig.group.userData.baseY = builtRig.group.position.y;
+      builtRig.headlightMaterials.forEach((m) => {
+        m.emissiveIntensity = headlightsOnRef.current ? 1.65 : 0.12;
+      });
+      builtRig.taillightMaterials.forEach((m) => {
+        m.emissiveIntensity = headlightsOnRef.current ? 1.5 : 0.22;
+      });
       applyExplodedOffset(builtRig.explodables, explodedCurrentRef.current);
       entranceBounceRef.current = 1;
       turntable.add(builtRig.group);

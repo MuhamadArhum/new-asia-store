@@ -7,8 +7,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Disc,
   Image as ImageIcon,
   Layers,
+  Lightbulb,
   MessageCircle,
   Pause,
   Play,
@@ -63,6 +65,8 @@ export function HeroShowroom({
   const [viewMode, setViewMode] = useState<'3d' | 'photo'>('3d');
   const [assemblyProgress, setAssemblyProgress] = useState<number>(0);
   const [autoSpin3D, setAutoSpin3D] = useState(true);
+  const [headlightsOn, setHeadlightsOn] = useState(true);
+  const [spinWheels, setSpinWheels] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('hero');
   const [studioDrawerOpen, setStudioDrawerOpen] = useState(false);
 
@@ -232,6 +236,8 @@ export function HeroShowroom({
               assemblyGlowHex={assembly.stage.glowHex}
               assemblyGlowIntensity={assembly.glowIntensity}
               autoSpin={autoSpin3D}
+              headlightsOn={headlightsOn}
+              spinWheels={spinWheels}
               wideHeroOffset
               paused={paused3D}
               onWebGLUnsupported={() => setViewMode('photo')}
@@ -550,10 +556,40 @@ export function HeroShowroom({
 
                     <button
                       type="button"
+                      aria-pressed={headlightsOn}
+                      disabled={viewMode !== '3d'}
+                      onClick={() => setHeadlightsOn((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-40 ${
+                        headlightsOn
+                          ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
+                          : 'border-white/20 bg-black text-zinc-300 hover:border-white/40'
+                      }`}
+                    >
+                      <Lightbulb className="h-3 w-3" aria-hidden="true" />
+                      <span>{headlightsOn ? 'Lights ON' : 'Lights OFF'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={spinWheels}
+                      disabled={viewMode !== '3d'}
+                      onClick={() => setSpinWheels((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-40 ${
+                        spinWheels
+                          ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-200'
+                          : 'border-white/20 bg-black text-zinc-300 hover:border-white/40'
+                      }`}
+                    >
+                      <Disc className="h-3 w-3" aria-hidden="true" />
+                      <span>{spinWheels ? 'Wheels Active' : 'Spin Wheels'}</span>
+                    </button>
+
+                    <button
+                      type="button"
                       aria-pressed={autoSpin3D}
                       disabled={viewMode !== '3d'}
                       onClick={() => setAutoSpin3D((prev) => !prev)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 whitespace-nowrap disabled:opacity-40"
                     >
                       {autoSpin3D ? (
                         <>
@@ -573,7 +609,7 @@ export function HeroShowroom({
                       disabled={viewMode !== '3d'}
                       onClick={handleResetView}
                       aria-label="Reset 3D camera and view"
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 whitespace-nowrap disabled:opacity-40"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span>Reset</span>
@@ -621,23 +657,40 @@ export function HeroShowroom({
                 type="button"
                 aria-expanded={studioDrawerOpen}
                 onClick={() => setStudioDrawerOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 transition-colors hover:border-white/40 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 transition-colors hover:border-white/40 hover:text-white whitespace-nowrap"
               >
                 <SlidersHorizontal className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
                 <span>{studioDrawerOpen ? 'Hide 3D Tools' : '3D Controls'}</span>
               </button>
+
+              {viewMode === '3d' && (
+                <button
+                  type="button"
+                  aria-pressed={headlightsOn}
+                  onClick={() => setHeadlightsOn((prev) => !prev)}
+                  className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                    headlightsOn
+                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
+                      : 'border-white/15 bg-black/75 text-zinc-300 hover:border-white/35'
+                  }`}
+                >
+                  <Lightbulb className="h-3 w-3" aria-hidden="true" />
+                  <span>Lights</span>
+                </button>
+              )}
             </div>
 
             {/* Center: Video-Style Downward Scroll Cue & 4-Stage Progress Dots */}
-            <div className="flex items-center gap-3">
-              <span className="hidden items-center gap-1 text-[11px] font-semibold tracking-wider text-zinc-400 uppercase xl:inline-flex">
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/85 px-3.5 py-1.5">
+              <span className="hidden items-center gap-1 text-[11px] font-semibold tracking-wider text-zinc-200 uppercase xl:inline-flex">
+                <ChevronDown className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
                 <span>{assembly.stage.label}</span>
               </span>
+              <span className="hidden h-3 w-px bg-white/15 xl:block" aria-hidden="true" />
               <div
                 role="group"
                 aria-label="Assembly stages"
-                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5"
+                className="flex items-center gap-1.5"
               >
                 {ASSEMBLY_STAGES.map((stageItem) => {
                   const active = assembly.stageIndex === stageItem.index;

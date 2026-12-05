@@ -1,6 +1,6 @@
 import { CareeraColorId } from '../utils/dealership';
 
-export type CameraPresetId = 'hero' | 'side' | 'front' | 'top';
+export type CameraPresetId = 'hero' | 'side' | 'front' | 'top' | 'engine' | 'cockpit';
 
 export type Vehicle3DArchetype =
   | 'adventure-bike'
@@ -28,8 +28,8 @@ export interface Vehicle3DPalette {
 }
 
 export const ORBIT_BOUNDS = {
-  minDistance: 2.55,
-  maxDistance: 7.2,
+  minDistance: 1.9,
+  maxDistance: 7.4,
   minPolarAngle: 0.2,
   maxPolarAngle: Math.PI / 2 - 0.08,
 } as const;
@@ -38,26 +38,38 @@ export const CAMERA_PRESETS: Record<CameraPresetId, CameraPresetConfig> = {
   hero: {
     id: 'hero',
     label: '3/4 Hero',
-    position: [3.35, 1.85, 3.75],
-    target: [0, 0.65, 0],
+    position: [4.25, 1.42, 1.55],
+    target: [0, 0.68, 0],
   },
   side: {
     id: 'side',
     label: 'Side',
-    position: [4.25, 1.15, 0.08],
+    position: [4.25, 1.05, 0.12],
     target: [0, 0.68, 0],
   },
   front: {
     id: 'front',
     label: 'Front',
-    position: [0.08, 1.25, 4.2],
+    position: [0.32, 1.18, 3.95],
     target: [0, 0.72, 0],
   },
   top: {
     id: 'top',
     label: 'Aerial',
-    position: [1.35, 4.35, 2.3],
+    position: [1.55, 4.15, 2.15],
     target: [0, 0.45, 0],
+  },
+  engine: {
+    id: 'engine',
+    label: 'Drivetrain',
+    position: [2.45, 0.84, 0.08],
+    target: [0, 0.56, 0],
+  },
+  cockpit: {
+    id: 'cockpit',
+    label: 'Cockpit',
+    position: [1.45, 1.75, -0.55],
+    target: [0, 1.12, 0.45],
   },
 };
 
@@ -66,6 +78,8 @@ export const CAMERA_PRESET_ORDER: CameraPresetId[] = [
   'side',
   'front',
   'top',
+  'engine',
+  'cockpit',
 ];
 
 export function getCameraPreset(
@@ -76,11 +90,28 @@ export function getCameraPreset(
   if (!wideHeroOffset) {
     return base;
   }
-  // Shift look target slightly toward -X so the 3D vehicle sits prominently on the right-center stage
+  // Shift camera+target perpendicular to forward look ray toward screen-left
+  // so the sculpted 3D vehicle sits prominently right-of-center while keeping full side profile.
+  const dx = base.target[0] - base.position[0];
+  const dz = base.target[2] - base.position[2];
+  const len = Math.hypot(dx, dz) || 1;
+  // Screen-left horizontal vector = up(0,1,0) x forward = (dz/len, 0, -dx/len)
+  const leftX = dz / len;
+  const leftZ = -dx / len;
+  const shift = id === 'engine' || id === 'cockpit' ? 0.38 : 0.62;
+
   return {
     ...base,
-    position: [base.position[0] - 0.85, base.position[1], base.position[2] + 0.35],
-    target: [base.target[0] - 0.95, base.target[1], base.target[2]],
+    position: [
+      Number((base.position[0] + leftX * shift).toFixed(3)),
+      base.position[1],
+      Number((base.position[2] + leftZ * shift).toFixed(3)),
+    ],
+    target: [
+      Number((base.target[0] + leftX * shift).toFixed(3)),
+      base.target[1],
+      Number((base.target[2] + leftZ * shift).toFixed(3)),
+    ],
   };
 }
 

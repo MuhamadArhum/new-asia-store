@@ -44,6 +44,21 @@ test('getCameraPreset and clampOrbitDistance enforce safe bounds and wide hero o
 
   const wideHero = getCameraPreset('hero', true);
   assert.ok(wideHero.target[0] < 0);
+  // Perpendicular screen-left shift must preserve the camera look vector
+  const baseDx = hero.target[0] - hero.position[0];
+  const baseDz = hero.target[2] - hero.position[2];
+  const wideDx = wideHero.target[0] - wideHero.position[0];
+  const wideDz = wideHero.target[2] - wideHero.position[2];
+  assert.ok(Math.abs(baseDx - wideDx) < 0.01);
+  assert.ok(Math.abs(baseDz - wideDz) < 0.01);
+
+  const enginePreset = getCameraPreset('engine');
+  assert.equal(enginePreset.label, 'Drivetrain');
+  assert.ok(enginePreset.position[0] > 1.5);
+
+  const cockpitPreset = getCameraPreset('cockpit');
+  assert.equal(cockpitPreset.label, 'Cockpit');
+  assert.ok(cockpitPreset.position[1] > 1.4);
 
   assert.equal(clampOrbitDistance(0.4), ORBIT_BOUNDS.minDistance);
   assert.equal(clampOrbitDistance(15), ORBIT_BOUNDS.maxDistance);
@@ -64,4 +79,22 @@ test('dampScalar moves monotonically toward target regardless of small delta spi
 
   const clampedSpike = dampScalar(0, 10, 6, 2);
   assert.ok(clampedSpike < 10);
+});
+
+test('computeAssemblyState transitions across all 4 DRIVE FORGE stages cleanly', () => {
+  const s0 = computeAssemblyState(0);
+  assert.equal(s0.stageIndex, 0);
+  assert.equal(s0.explodedFactor, 1);
+
+  const s1 = computeAssemblyState(0.36);
+  assert.equal(s1.stageIndex, 1);
+  assert.equal(s1.isCyanPhase, true);
+
+  const s2 = computeAssemblyState(0.72);
+  assert.equal(s2.stageIndex, 2);
+  assert.equal(s2.stage.calloutBadge, 'BUILT PART BY PART');
+
+  const s3 = computeAssemblyState(1);
+  assert.equal(s3.stageIndex, 3);
+  assert.equal(s3.explodedFactor, 0);
 });
