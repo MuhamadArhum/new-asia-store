@@ -326,8 +326,8 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       );
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#05070b');
-      scene.fog = new THREE.Fog('#05070b', 8, 20);
+      scene.background = new THREE.Color('#ffffff');
+      scene.fog = new THREE.Fog('#ffffff', 9, 22);
 
       const initialWide =
         wideOffsetRef.current && window.innerWidth >= 1024;
@@ -341,11 +341,11 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       scene.environment = envTarget.texture;
       pmrem.dispose();
 
-      // Studio 3-point warm/cool lighting
-      const hemiLight = new THREE.HemisphereLight('#e2e8f0', '#090d16', 0.72);
+      // Clean white studio 3-point warm/cool lighting
+      const hemiLight = new THREE.HemisphereLight('#ffffff', '#cbd5e1', 1.05);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight('#fff7ed', 2.45);
+      const keyLight = new THREE.DirectionalLight('#fff7ed', 2.2);
       keyLight.position.set(4.5, 6.4, 4.8);
       if (!isSoftwareGl) {
         keyLight.castShadow = true;
@@ -360,11 +360,11 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
       }
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight('#38bdf8', 1.25);
+      const rimLight = new THREE.DirectionalLight('#38bdf8', 0.95);
       rimLight.position.set(-4.4, 3.4, -4.0);
       scene.add(rimLight);
 
-      const crimsonFill = new THREE.DirectionalLight('#ef4444', 0.55);
+      const crimsonFill = new THREE.DirectionalLight('#ef4444', 0.4);
       crimsonFill.position.set(-3.2, 1.5, 3.6);
       scene.add(crimsonFill);
 
@@ -733,11 +733,11 @@ export const Showroom3DCanvas = forwardRef<Showroom3DHandle, Showroom3DCanvasPro
 
     if (webglError) {
       return (
-        <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-[#05070b] p-6 text-center text-slate-300">
-          <p className="text-sm font-semibold text-white">
+        <div className="flex h-full min-h-[280px] flex-col items-center justify-center bg-white p-6 text-center text-slate-600">
+          <p className="text-sm font-semibold text-[#0F172A]">
             3D Viewport Unavailable on This Device
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Use Studio Photo mode to inspect {vehicleLabel}.
           </p>
         </div>

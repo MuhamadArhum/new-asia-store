@@ -79,22 +79,22 @@ export function VehicleSpecsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="specs-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-white/15 bg-[#080B10] text-white shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border border-slate-200 bg-white text-[#0F172A] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sticky Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 bg-[#05070B] px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">
           <div>
-            <p className="text-xs font-semibold text-[#F59E0B] uppercase">
+            <p className="text-xs font-semibold text-[#D32F2F] uppercase">
               {vehicle.categoryLabel} · {vehicle.badgeText}
             </p>
             <h2
               id="specs-modal-title"
-              className="font-display text-2xl font-bold uppercase text-white"
+              className="font-display text-2xl font-bold uppercase text-[#0F172A]"
             >
               {vehicle.name}
             </h2>
@@ -104,7 +104,7 @@ export function VehicleSpecsModal({
             type="button"
             onClick={onClose}
             aria-label="Close specifications modal"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-black text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -113,13 +113,13 @@ export function VehicleSpecsModal({
         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
           {/* Left: Interactive 3D Stage / Studio Photo, Color Switcher & Specs Table */}
           <div className="space-y-5 lg:col-span-6">
-            <div className="overflow-hidden rounded-xl border border-white/15 bg-[#05070B]">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               {/* Viewport Mode Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0A0D14] px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-[#F8FAFC] px-3 py-2">
                 <div
                   role="group"
                   aria-label="Modal view mode"
-                  className="inline-flex items-center rounded-lg bg-slate-900 p-0.5 ring-1 ring-white/10"
+                  className="inline-flex items-center rounded-lg bg-slate-200/70 p-0.5 ring-1 ring-slate-200"
                 >
                   <button
                     type="button"
@@ -127,8 +127,8 @@ export function VehicleSpecsModal({
                     onClick={() => setInspectMode('3d')}
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                       inspectMode === '3d'
-                        ? 'bg-[#F59E0B] text-slate-950'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-slate-600 hover:text-[#0F172A]'
                     }`}
                   >
                     <Box className="h-3.5 w-3.5" aria-hidden="true" />
@@ -140,8 +140,8 @@ export function VehicleSpecsModal({
                     onClick={() => setInspectMode('photo')}
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                       inspectMode === 'photo'
-                        ? 'bg-white text-slate-950'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-slate-600 hover:text-[#0F172A]'
                     }`}
                   >
                     <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -163,7 +163,7 @@ export function VehicleSpecsModal({
                         className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
                           preset === id
                             ? 'bg-[#D32F2F] text-white'
-                            : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                            : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
                         }`}
                       >
                         {CAMERA_PRESETS[id].label}
@@ -175,8 +175,8 @@ export function VehicleSpecsModal({
                       onClick={() => setHeadlightsOn((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
                         headlightsOn
-                          ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                          : 'border-slate-700 bg-slate-900 text-slate-300'
+                          ? 'border-amber-400 bg-amber-50 text-amber-800'
+                          : 'border-slate-300 bg-white text-slate-700'
                       }`}
                     >
                       <Lightbulb className="h-3 w-3" aria-hidden="true" />
@@ -188,8 +188,8 @@ export function VehicleSpecsModal({
                       onClick={() => setSpinWheels((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
                         spinWheels
-                          ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-200'
-                          : 'border-slate-700 bg-slate-900 text-slate-300'
+                          ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-300 bg-white text-slate-700'
                       }`}
                     >
                       <Disc className="h-3 w-3" aria-hidden="true" />
@@ -201,8 +201,8 @@ export function VehicleSpecsModal({
                       onClick={() => setExploded3D((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold whitespace-nowrap ${
                         exploded3D
-                          ? 'border-[#F59E0B] bg-[#F59E0B] text-slate-950'
-                          : 'border-slate-700 bg-slate-900 text-slate-200'
+                          ? 'border-sky-600 bg-sky-600 text-white'
+                          : 'border-slate-300 bg-white text-slate-700'
                       }`}
                     >
                       <Layers className="h-3 w-3" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function VehicleSpecsModal({
               </div>
 
               {inspectMode === '3d' ? (
-                <div className="h-[280px] w-full sm:h-[310px]">
+                <div className="h-[280px] w-full bg-white sm:h-[310px]">
                   <Showroom3DCanvas
                     ref={modalCanvasRef}
                     vehicleId={vehicle.id}
@@ -228,7 +228,7 @@ export function VehicleSpecsModal({
                   />
                 </div>
               ) : (
-                <div className="bg-slate-100">
+                <div className="bg-[#F8FAFC]">
                   <VehicleImage
                     slotId={displaySlotId}
                     src={displaySrc}
@@ -240,12 +240,12 @@ export function VehicleSpecsModal({
             </div>
 
             {vehicle.colorVariants && vehicle.colorVariants.length > 0 && (
-              <div className="rounded-xl border border-slate-800 bg-[#0F172A] p-4">
+              <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                     Select Body Finish
                   </span>
-                  <span className="text-xs font-semibold text-[#F59E0B]">
+                  <span className="text-xs font-semibold text-[#D32F2F]">
                     {activeVariant?.name}
                   </span>
                 </div>
@@ -258,14 +258,14 @@ export function VehicleSpecsModal({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => onSelectCareeraColor(variant.id)}
-                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] ${
+                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
                           isSelected
-                            ? 'border-[#F59E0B] bg-slate-800 text-white'
-                            : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                            ? 'border-[#D32F2F] bg-white text-[#0F172A] ring-1 ring-[#D32F2F]/30'
+                            : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                         }`}
                       >
                         <span
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/50"
+                          className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300"
                           style={{
                             background: `linear-gradient(135deg, ${variant.swatchHex} 60%, ${variant.accentHex} 60%)`,
                           }}
@@ -279,7 +279,7 @@ export function VehicleSpecsModal({
                   })}
                 </div>
                 {activeVariant?.forkNote && (
-                  <p className="mt-2 text-xs text-slate-400">
+                  <p className="mt-2 text-xs text-slate-500">
                     {activeVariant.forkNote}
                   </p>
                 )}
@@ -288,19 +288,19 @@ export function VehicleSpecsModal({
 
             {/* Full Technical Specifications Table */}
             <div>
-              <h3 className="font-display text-lg font-bold tracking-wide uppercase text-white">
+              <h3 className="font-display text-lg font-bold tracking-wide uppercase text-[#0F172A]">
                 Technical Specifications
               </h3>
-              <dl className="mt-2.5 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#0F172A]">
+              <dl className="mt-2.5 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-[#F8FAFC]">
                 {vehicle.specs.map((row) => (
                   <div
                     key={row.label}
                     className="grid grid-cols-1 gap-1 px-4 py-2 sm:grid-cols-12 sm:gap-4"
                   >
-                    <dt className="text-xs font-semibold text-slate-400 sm:col-span-5">
+                    <dt className="text-xs font-semibold text-slate-500 sm:col-span-5">
                       {row.label}
                     </dt>
-                    <dd className="text-xs font-semibold text-slate-100 sm:col-span-7">
+                    <dd className="text-xs font-semibold text-[#0F172A] sm:col-span-7">
                       {row.value}
                     </dd>
                   </div>

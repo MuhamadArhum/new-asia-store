@@ -35,40 +35,40 @@ export function Footer({ whatsappNumber }: FooterProps) {
 
   return (
     <>
-      <footer className="border-t border-white/10 bg-[#04060A] py-12 text-slate-300">
+      <footer className="border-t border-slate-200 bg-white py-12 text-slate-600">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div className="flex flex-col items-start gap-2">
-            <BrandLogo variant="stacked" darkSurface />
-            <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+            <BrandLogo variant="stacked" darkSurface={false} />
+            <p className="text-xs font-medium tracking-wider text-slate-500 uppercase">
               Unveiling a Spectrum of Innovation
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-sm font-medium text-slate-300">
-            <a href="#vehicles" className="hover:text-white transition-colors">
+          <div className="flex flex-wrap gap-6 text-sm font-medium text-slate-600">
+            <a href="#vehicles" className="hover:text-[#0F172A] transition-colors">
               Vehicles
             </a>
             <a
               href="#installment-plan"
-              className="hover:text-white transition-colors"
+              className="hover:text-[#0F172A] transition-colors"
             >
               Installment Plan
             </a>
-            <a href="#dealerships" className="hover:text-white transition-colors">
+            <a href="#dealerships" className="hover:text-[#0F172A] transition-colors">
               Dealerships
             </a>
             <a
               href={quickWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#F59E0B] hover:text-amber-300 transition-colors"
+              className="font-semibold text-[#D32F2F] hover:text-[#B71C1C] transition-colors"
             >
               WhatsApp Desk (+{whatsappNumber})
             </a>
           </div>
         </div>
 
-        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-800 px-4 pt-6 text-xs text-slate-400 sm:px-6 lg:px-8">
+        <div className="mx-auto mt-8 max-w-7xl border-t border-slate-200 px-4 pt-6 text-xs text-slate-500 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-2 sm:flex-row">
             <span>© {new Date().getFullYear()} NEW ASIA VEHICLE Pakistan.</span>
             <span>

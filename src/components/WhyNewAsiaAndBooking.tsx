@@ -153,11 +153,11 @@ export function WhyNewAsiaAndBooking({
 
   return (
     <>
-      {/* 4-Column 3D Engineering Pavilion Strip */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#080B10] py-16 text-white sm:py-20">
+      {/* 4-Column Engineering Pavilion Strip */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-16 text-[#0F172A] sm:py-20">
         <div
           aria-hidden="true"
-          className="showroom-floor-perspective pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-40"
+          className="showroom-floor-perspective pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-55"
         >
           <div className="showroom-floor-grid h-40 w-full" />
         </div>
@@ -170,10 +170,10 @@ export function WhyNewAsiaAndBooking({
             transition={{ duration: 0.35 }}
             className="max-w-2xl"
           >
-            <p className="text-xs font-bold tracking-[0.16em] text-[#F59E0B] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-[#D32F2F] uppercase">
               Why Choose NEW ASIA VEHICLE
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-white sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-[#0F172A] sm:text-4xl">
               Engineered for Reliability Across Pakistan
             </h2>
           </motion.div>
@@ -196,15 +196,15 @@ export function WhyNewAsiaAndBooking({
                 >
                   <Tilt3DCard
                     maxTilt={7}
-                    className="h-full rounded-2xl border border-white/10 bg-[#0D1118] p-6 shadow-xl hover:border-white/25"
+                    className="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:border-slate-300"
                   >
-                    <div className="spatial-depth-md inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D32F2F]/20 text-[#F59E0B] ring-1 ring-[#F59E0B]/30">
+                    <div className="spatial-depth-md inline-flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-[#D32F2F] ring-1 ring-red-200">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <h3 className="spatial-depth-sm mt-4 font-display text-xl font-bold tracking-wide uppercase text-white">
+                    <h3 className="spatial-depth-sm mt-4 font-display text-xl font-bold tracking-wide uppercase text-[#0F172A]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       {pillar.description}
                     </p>
                   </Tilt3DCard>
@@ -215,39 +215,39 @@ export function WhyNewAsiaAndBooking({
         </div>
       </section>
 
-      {/* Dealership Booking Form (#dealerships) in Unified Dark 3D Spatial Style */}
+      {/* Dealership Booking Form (#dealerships) */}
       <section
         id="dealerships"
-        className="overflow-x-clip bg-[#05070B] py-16 text-white sm:py-20"
+        className="overflow-x-clip bg-[#F8FAFC] py-16 text-[#0F172A] sm:py-20"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold tracking-[0.16em] text-[#F59E0B] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-[#D32F2F] uppercase">
               Direct Dealership Desk
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-white sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight uppercase text-[#0F172A] sm:text-4xl">
               Book a Test Ride / Request Quotation
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
               Submit your inquiry below to generate an instant formatted
               dealership quotation for personal ownership or commercial fleet
               deployment in Lahore, Faisalabad, Karachi, Rawalpindi, and
               nationwide hubs.
             </p>
 
-            <div className="mt-8 space-y-4 rounded-2xl border border-white/10 bg-[#0D1118] p-6 shadow-lg">
+            <div className="mt-8 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Active Dealership WhatsApp Desk
                 </p>
-                <p className="mt-1 font-mono text-base font-semibold text-[#F59E0B] tabular-nums">
+                <p className="mt-1 font-mono text-base font-semibold text-[#D32F2F] tabular-nums">
                   +{whatsappNumber}
                 </p>
               </div>
-              <div className="border-t border-slate-800 pt-4 text-xs leading-relaxed text-slate-300">
+              <div className="border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">
                 {user && user.emailVerified ? (
                   <span>
-                    Signed in as <strong className="text-white">{user.email}</strong> — your bookings
+                    Signed in as <strong className="text-[#0F172A]">{user.email}</strong> — your bookings
                     automatically sync to your account and our Dealership Admin
                     Desk.
                   </span>
@@ -257,7 +257,7 @@ export function WhyNewAsiaAndBooking({
                     <button
                       type="button"
                       onClick={() => onOpenAuth('signup')}
-                      className="font-semibold text-[#F59E0B] underline-offset-2 hover:underline"
+                      className="font-semibold text-[#D32F2F] underline-offset-2 hover:underline"
                     >
                       Create a free customer account
                     </button>{' '}
@@ -273,14 +273,14 @@ export function WhyNewAsiaAndBooking({
               <form
                 noValidate
                 onSubmit={handleSubmit}
-                className="rounded-2xl border border-white/15 bg-[#0D1118] p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] sm:p-8"
+                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_48px_-16px_rgba(15,23,42,0.14)] sm:p-8"
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {/* Customer Name */}
                   <div>
                     <label
                       htmlFor="booking-name"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
                     >
                       Customer Name
                     </label>
@@ -299,10 +299,10 @@ export function WhyNewAsiaAndBooking({
                           setErrors((prev) => ({ ...prev, customerName: undefined }));
                         }
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#D32F2F] focus:outline-none focus:ring-2 focus:ring-[#D32F2F]/20"
                     />
                     {errors.customerName && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#F87171]">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#D32F2F]">
                         {errors.customerName}
                       </p>
                     )}
@@ -312,7 +312,7 @@ export function WhyNewAsiaAndBooking({
                   <div>
                     <label
                       htmlFor="booking-phone"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
                     >
                       Phone Number
                     </label>
@@ -328,10 +328,10 @@ export function WhyNewAsiaAndBooking({
                           setErrors((prev) => ({ ...prev, phone: undefined }));
                         }
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5 font-mono text-sm text-white placeholder:font-sans placeholder:text-slate-500 focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-[#0F172A] placeholder:font-sans placeholder:text-slate-400 focus:border-[#D32F2F] focus:outline-none focus:ring-2 focus:ring-[#D32F2F]/20"
                     />
                     {errors.phone && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#F87171]">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#D32F2F]">
                         {errors.phone}
                       </p>
                     )}
@@ -341,7 +341,7 @@ export function WhyNewAsiaAndBooking({
                   <div>
                     <label
                       htmlFor="booking-city"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
                     >
                       City
                     </label>
@@ -351,7 +351,7 @@ export function WhyNewAsiaAndBooking({
                       onChange={(e) =>
                         setFormData((prev) => ({ ...prev, city: e.target.value }))
                       }
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#D32F2F] focus:outline-none focus:ring-2 focus:ring-[#D32F2F]/20"
                     >
                       {PAKISTAN_CITIES.map((city) => (
                         <option key={city} value={city}>
@@ -360,7 +360,7 @@ export function WhyNewAsiaAndBooking({
                       ))}
                     </select>
                     {errors.city && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#F87171]">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#D32F2F]">
                         {errors.city}
                       </p>
                     )}
@@ -370,7 +370,7 @@ export function WhyNewAsiaAndBooking({
                   <div>
                     <label
                       htmlFor="booking-vehicle"
-                      className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                      className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
                     >
                       Selected Vehicle
                     </label>
@@ -383,7 +383,7 @@ export function WhyNewAsiaAndBooking({
                           vehicleId: e.target.value,
                         }))
                       }
-                      className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/25"
+                      className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#D32F2F] focus:outline-none focus:ring-2 focus:ring-[#D32F2F]/20"
                     >
                       {vehicles.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -397,7 +397,7 @@ export function WhyNewAsiaAndBooking({
                 {/* Conditional Color Selection when Careera 250CC is chosen */}
                 {selectedVehicle.colorVariants && (
                   <div className="mt-5">
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                       CAREERA 250CC Color Preference
                     </span>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -409,10 +409,10 @@ export function WhyNewAsiaAndBooking({
                             type="button"
                             aria-pressed={isActive}
                             onClick={() => onSelectCareeraColor(variant.id)}
-                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] ${
+                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
                               isActive
-                                ? 'border-[#F59E0B] bg-slate-800 text-white'
-                                : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                                ? 'border-[#D32F2F] bg-red-50 text-[#0F172A]'
+                                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                             }`}
                           >
                             <span
@@ -430,7 +430,7 @@ export function WhyNewAsiaAndBooking({
 
                 {/* Purpose: Personal / Commercial Fleet */}
                 <div className="mt-5">
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Purpose
                   </span>
                   <div
@@ -453,10 +453,10 @@ export function WhyNewAsiaAndBooking({
                                 purpose: purposeOption,
                               }))
                             }
-                            className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] ${
+                            className={`rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F] ${
                               isSelected
-                                ? 'border-[#D32F2F] bg-[#D32F2F]/20 text-white'
-                                : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                                ? 'border-[#D32F2F] bg-red-50 text-[#B71C1C]'
+                                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                             }`}
                           >
                             {purposeOption}
@@ -470,7 +470,7 @@ export function WhyNewAsiaAndBooking({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D32F2F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#B71C1C] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B]"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D32F2F] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#B71C1C] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D32F2F]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -484,20 +484,20 @@ export function WhyNewAsiaAndBooking({
                 {submittedResult && (
                   <div
                     data-testid="booking-confirmation"
-                    className="mt-6 rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-5"
+                    className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5"
                   >
                     <div className="flex items-start gap-3">
                       <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
                         aria-hidden="true"
                       />
                       <div className="flex-1">
-                        <h3 className="text-sm font-bold text-emerald-200">
+                        <h3 className="text-sm font-bold text-emerald-950">
                           {submittedResult.savedToCloud
                             ? 'Booking Saved to Account & Ready for WhatsApp'
                             : 'Quotation Message Ready for WhatsApp'}
                         </h3>
-                        <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-slate-700 bg-[#090F1D] p-3 font-sans text-xs leading-relaxed text-slate-200">
+                        <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-emerald-200 bg-white p-3 font-sans text-xs leading-relaxed text-[#0F172A]">
                           {submittedResult.message}
                         </pre>
                         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -514,7 +514,7 @@ export function WhyNewAsiaAndBooking({
                           <button
                             type="button"
                             onClick={handleCopyMessage}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-slate-50"
                           >
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{copied ? 'Copied' : 'Copy Message'}</span>
@@ -524,7 +524,7 @@ export function WhyNewAsiaAndBooking({
                             <button
                               type="button"
                               onClick={() => onOpenAuth('signup')}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-900/40 px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-900/70"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
                             >
                               <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>Sign Up to Track Status</span>

@@ -5,6 +5,7 @@ import { AdminConsoleModal } from './components/AdminConsoleModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HeroShowroom } from './components/HeroShowroom';
+import { MenuSidebar } from './components/MenuSidebar';
 import { Navbar } from './components/Navbar';
 import { VehicleCatalog } from './components/VehicleCatalog';
 import { VehicleSpecsModal } from './components/VehicleSpecsModal';
@@ -32,6 +33,7 @@ function ShowroomAppShell() {
     tab: 'signin' | 'signup';
   }>({ open: false, tab: 'signin' });
   const [adminConsoleOpen, setAdminConsoleOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const openAuthModal = (tab: 'signin' | 'signup' = 'signin') => {
     setAccountModalState({ open: true, tab });
@@ -51,12 +53,15 @@ function ShowroomAppShell() {
     Boolean(specsModalVehicle) ||
     settingsOpen ||
     accountModalState.open ||
-    adminConsoleOpen;
+    adminConsoleOpen ||
+    sidebarOpen;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#05070B] text-slate-100">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#0F172A]">
       <Navbar
         whatsappNumber={whatsappNumber}
+        isSidebarOpen={sidebarOpen}
+        onOpenSidebar={() => setSidebarOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenAccount={openAuthModal}
         onOpenAdmin={() => setAdminConsoleOpen(true)}
@@ -125,6 +130,17 @@ function ShowroomAppShell() {
       <AdminConsoleModal
         isOpen={adminConsoleOpen}
         onClose={() => setAdminConsoleOpen(false)}
+      />
+
+      <MenuSidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        whatsappNumber={whatsappNumber}
+        onSelectCategory={setActiveCategory}
+        onSelectVehicle3D={handleViewIn3D}
+        onOpenAccount={openAuthModal}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenAdmin={() => setAdminConsoleOpen(true)}
       />
     </div>
   );

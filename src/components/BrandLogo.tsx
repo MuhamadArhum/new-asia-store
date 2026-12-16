@@ -12,7 +12,11 @@ export function BrandLogo({
   if (variant === 'stacked') {
     return (
       <div className="inline-flex flex-col items-start gap-2.5">
-        <div className="inline-flex items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-white/20">
+        <div
+          className={`inline-flex items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ${
+            darkSurface ? 'ring-white/20' : 'ring-slate-200'
+          }`}
+        >
           <img
             src={OFFICIAL_LOGO_SRC}
             alt="New Asia Auto Mobiles (Pvt) Ltd Logo"
@@ -33,7 +37,11 @@ export function BrandLogo({
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0">
-      <span className="inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-white/25 shrink-0">
+      <span
+        className={`inline-flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs ring-1 shrink-0 ${
+          darkSurface ? 'ring-white/25' : 'ring-slate-200'
+        }`}
+      >
         <img
           src={OFFICIAL_LOGO_SRC}
           alt="New Asia Auto Mobiles (Pvt) Ltd Logo"

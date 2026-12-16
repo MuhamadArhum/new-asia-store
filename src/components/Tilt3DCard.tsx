@@ -40,7 +40,7 @@ export function Tilt3DCard({
 
   const glareX = useTransform(smoothX, [0, 1], [0, 100]);
   const glareY = useTransform(smoothY, [0, 1], [0, 100]);
-  const glareBackground = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.08), transparent 62%)`;
+  const glareBackground = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(15,23,42,0.035), transparent 62%)`;
 
   const isInteractive = !disabled && !prefersReducedMotion;
 

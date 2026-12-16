@@ -10,13 +10,13 @@
   html {
     font-family: var(--font-sans);
     scroll-padding-top: 4.75rem;
-    background-color: #05070B;
-    color: #F8FAFC;
+    background-color: #ffffff;
+    color: #0f172a;
   }
 
   body {
-    background-color: #05070B;
-    color: #F8FAFC;
+    background-color: #ffffff;
+    color: #0f172a;
     overflow-x: hidden;
   }
 
@@ -67,8 +67,8 @@
   transform: rotateX(64deg);
   transform-origin: center top;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(211, 47, 47, 0.16) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(211, 47, 47, 0.12) 1px, transparent 1px);
   background-size: 46px 34px;
 }
 

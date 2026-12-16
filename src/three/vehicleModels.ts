@@ -209,14 +209,14 @@ function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
     const cy = size / 2;
 
     const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, size * 0.5);
-    grad.addColorStop(0, '#1e293b');
-    grad.addColorStop(0.65, '#0f172a');
-    grad.addColorStop(0.95, '#1e293b');
-    grad.addColorStop(1, '#090d16');
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.65, '#f1f5f9');
+    grad.addColorStop(0.95, '#e2e8f0');
+    grad.addColorStop(1, '#cbd5e1');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
     ctx.lineWidth = 1.5;
     for (let r = 44; r < size * 0.48; r += 26) {
       ctx.beginPath();
@@ -224,7 +224,7 @@ function createTurntableTexture(maxAnisotropy: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.24)';
     ctx.lineWidth = 2;
     const outerR = size * 0.455;
     const innerR = size * 0.43;
@@ -276,7 +276,7 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    // Sleek matte charcoal photography studio cyclorama gradient
+    // Crisp white photography studio cyclorama gradient
     const grad = ctx.createRadialGradient(
       size / 2,
       size / 2,
@@ -285,14 +285,14 @@ function createFloorGridTexture(maxAnisotropy: number): THREE.CanvasTexture {
       size / 2,
       size * 0.48,
     );
-    grad.addColorStop(0, '#131922');
-    grad.addColorStop(0.42, '#0a0d13');
-    grad.addColorStop(0.85, '#06080c');
-    grad.addColorStop(1, '#05070b');
+    grad.addColorStop(0, '#f1f5f9');
+    grad.addColorStop(0.45, '#f8fafc');
+    grad.addColorStop(0.85, '#ffffff');
+    grad.addColorStop(1, '#ffffff');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.045)';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.06)';
     ctx.lineWidth = 1;
     for (let r = 80; r <= 230; r += 75) {
       ctx.beginPath();
@@ -316,12 +316,12 @@ export function createShowroomStage(
   const deckTex = createTurntableTexture(maxAnisotropy);
   const contactTex = createContactShadowTexture();
 
-  // Architectural matte studio floor
+  // Architectural matte white studio floor
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
     color: 0xffffff,
-    roughness: 0.78,
-    metalness: 0.16,
+    roughness: 0.88,
+    metalness: 0.05,
   });
   const floor = new THREE.Mesh(new THREE.CircleGeometry(18, 48), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -333,9 +333,9 @@ export function createShowroomStage(
   const lowerPlinth = new THREE.Mesh(
     new THREE.CylinderGeometry(2.3, 2.44, 0.09, 48),
     new THREE.MeshStandardMaterial({
-      color: '#0a0d13',
-      roughness: 0.45,
-      metalness: 0.68,
+      color: '#cbd5e1',
+      roughness: 0.42,
+      metalness: 0.35,
     }),
   );
   lowerPlinth.position.y = -0.12;
@@ -346,8 +346,8 @@ export function createShowroomStage(
   const deckMat = new THREE.MeshStandardMaterial({
     map: deckTex,
     color: 0xffffff,
-    roughness: 0.34,
-    metalness: 0.52,
+    roughness: 0.38,
+    metalness: 0.25,
   });
   const deck = new THREE.Mesh(
     new THREE.CylinderGeometry(2.06, 2.14, 0.08, 48),
@@ -361,8 +361,8 @@ export function createShowroomStage(
   const ringMaterial = new THREE.MeshStandardMaterial({
     color: '#38BDF8',
     emissive: '#38BDF8',
-    emissiveIntensity: 1.25,
-    roughness: 0.2,
+    emissiveIntensity: 1.05,
+    roughness: 0.22,
     metalness: 0.1,
   });
   const accentRing = new THREE.Mesh(
@@ -375,11 +375,11 @@ export function createShowroomStage(
 
   // Overhead Studio Softbox Ring
   const gantryRingMaterial = new THREE.MeshStandardMaterial({
-    color: '#f8fafc',
+    color: '#e2e8f0',
     emissive: '#38bdf8',
-    emissiveIntensity: 0.75,
-    roughness: 0.25,
-    metalness: 0.8,
+    emissiveIntensity: 0.45,
+    roughness: 0.3,
+    metalness: 0.65,
   });
   const overheadGantry = new THREE.Mesh(
     new THREE.TorusGeometry(2.65, 0.026, 10, 56),
@@ -392,9 +392,9 @@ export function createShowroomStage(
   // Minimal Architectural Stanchions (InstancedMesh)
   const pillarGeo = new THREE.CylinderGeometry(0.045, 0.06, 3.6, 8);
   const pillarMat = new THREE.MeshStandardMaterial({
-    color: '#11161f',
-    roughness: 0.42,
-    metalness: 0.78,
+    color: '#e2e8f0',
+    roughness: 0.4,
+    metalness: 0.45,
   });
   const pillarCount = 8;
   const pillars = new THREE.InstancedMesh(pillarGeo, pillarMat, pillarCount);
@@ -423,7 +423,7 @@ export function createShowroomStage(
       map: contactTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.85,
+      opacity: 0.72,
     }),
   );
   contactPlane.rotation.x = -Math.PI / 2;
@@ -443,10 +443,10 @@ export function createShowroomStage(
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const dustMat = new THREE.PointsMaterial({
-    color: '#cbd5e1',
-    size: 0.032,
+    color: '#94a3b8',
+    size: 0.026,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.22,
     depthWrite: false,
   });
   const dustPoints = new THREE.Points(dustGeo, dustMat);

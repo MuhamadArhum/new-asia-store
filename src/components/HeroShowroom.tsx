@@ -201,31 +201,31 @@ export function HeroShowroom({
       data-exploded={assembly.explodedFactor > 0.25 ? 'true' : 'false'}
       data-stage={assembly.stageIndex}
       data-active-vehicle={activeVehicle.id}
-      className="relative border-b border-white/10 bg-[#05070B] text-white lg:h-[240vh]"
+      className="relative border-b border-slate-200 bg-white text-[#0F172A] lg:h-[240vh]"
     >
       {/* Sticky Full-Viewport Automotive Studio Pavilion */}
-      <div className="relative overflow-hidden bg-[#05070B] lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:min-h-[600px]">
+      <div className="relative overflow-hidden bg-white lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:min-h-[600px]">
         {dealershipSettings.showroomNotice && (
-          <div className="relative z-30 border-b border-amber-500/20 bg-amber-950/90 px-4 py-1.5 text-center text-xs font-semibold text-amber-200">
+          <div className="relative z-30 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-900">
             {dealershipSettings.showroomNotice}
           </div>
         )}
 
-        {/* Dynamic Studio Radial Halo Glow Behind Vehicle (Cyan during part-by-part convergence, neutral studio in stage 1/4) */}
+        {/* Dynamic Studio Radial Halo Glow Behind Vehicle */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
           style={{
             background: assembly.isCyanPhase
-              ? 'radial-gradient(circle at 63% 54%, rgba(56, 189, 248, 0.20) 0%, rgba(17, 24, 39, 0.22) 34%, rgba(5, 7, 11, 0) 64%)'
+              ? 'radial-gradient(circle at 63% 54%, rgba(56, 189, 248, 0.14) 0%, rgba(226, 232, 240, 0.25) 36%, rgba(255, 255, 255, 0) 66%)'
               : assembly.stageIndex === 3
-                ? 'radial-gradient(circle at 63% 54%, rgba(211, 47, 47, 0.14) 0%, rgba(255, 255, 255, 0.05) 28%, rgba(5, 7, 11, 0) 62%)'
-                : 'radial-gradient(circle at 63% 54%, rgba(148, 163, 184, 0.12) 0%, rgba(5, 7, 11, 0) 60%)',
+                ? 'radial-gradient(circle at 63% 54%, rgba(211, 47, 47, 0.08) 0%, rgba(241, 245, 249, 0.45) 32%, rgba(255, 255, 255, 0) 64%)'
+                : 'radial-gradient(circle at 63% 54%, rgba(148, 163, 184, 0.10) 0%, rgba(255, 255, 255, 0) 62%)',
           }}
         />
 
         {/* Interactive 3D Stage Container */}
-        <div className="relative h-[340px] w-full border-b border-white/10 bg-[#05070B] sm:h-[410px] lg:absolute lg:inset-0 lg:z-[1] lg:h-full lg:border-b-0">
+        <div className="relative h-[340px] w-full border-b border-slate-200 bg-white sm:h-[410px] lg:absolute lg:inset-0 lg:z-[1] lg:h-full lg:border-b-0">
           {viewMode === '3d' ? (
             <Showroom3DCanvas
               ref={canvasRef}
@@ -243,8 +243,8 @@ export function HeroShowroom({
               onWebGLUnsupported={() => setViewMode('photo')}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#05070B] px-4 py-6 lg:justify-end lg:pr-20">
-              <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-white shadow-2xl">
+            <div className="flex h-full w-full items-center justify-center bg-white px-4 py-6 lg:justify-end lg:pr-20">
+              <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
                 <VehicleImage
                   slotId={displaySlotId}
                   src={displaySrc}
@@ -267,25 +267,25 @@ export function HeroShowroom({
                 className="pointer-events-none absolute top-5 left-1/2 z-20 -translate-x-1/2 lg:top-20 lg:left-[63%]"
               >
                 <div className="flex flex-col items-center">
-                  <div className="rounded-lg border border-sky-400/50 bg-[#0B101B]/90 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-sky-200 uppercase shadow-[0_0_24px_rgba(56,189,248,0.28)]">
+                  <div className="rounded-lg border border-sky-500/40 bg-white/95 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.2em] text-sky-700 uppercase shadow-[0_8px_24px_rgba(14,165,233,0.18)]">
                     {assembly.stage.calloutBadge}
                   </div>
                   <div
                     aria-hidden="true"
-                    className="h-6 w-px bg-gradient-to-b from-sky-400/70 to-transparent"
+                    className="h-6 w-px bg-gradient-to-b from-sky-500/70 to-transparent"
                   />
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Side Stage Navigation Arrows (< and > matching reference video) */}
+          {/* Side Stage Navigation Arrows */}
           <button
             type="button"
             onClick={() => jumpToStage(assembly.stageIndex - 1)}
             disabled={assembly.stageIndex === 0}
             aria-label="Previous assembly stage"
-            className="absolute top-1/2 left-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white transition-colors hover:border-white hover:bg-white hover:text-black disabled:opacity-30 sm:left-5 sm:h-10 sm:w-10"
+            className="absolute top-1/2 left-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-300 bg-white/90 text-[#0F172A] shadow-sm transition-colors hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white disabled:opacity-30 sm:left-5 sm:h-10 sm:w-10"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -295,7 +295,7 @@ export function HeroShowroom({
             onClick={() => jumpToStage(assembly.stageIndex + 1)}
             disabled={assembly.stageIndex === ASSEMBLY_STAGES.length - 1}
             aria-label="Next assembly stage"
-            className="absolute top-1/2 right-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white transition-colors hover:border-white hover:bg-white hover:text-black disabled:opacity-30 sm:right-5 sm:h-10 sm:w-10"
+            className="absolute top-1/2 right-3 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-300 bg-white/90 text-[#0F172A] shadow-sm transition-colors hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white disabled:opacity-30 sm:right-5 sm:h-10 sm:w-10"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -304,10 +304,10 @@ export function HeroShowroom({
         {/* Left Desktop Editorial Scrim (never intercepts pointer drag on 3D canvas) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:block lg:absolute lg:inset-y-0 lg:left-0 lg:z-[3] lg:w-[46%] lg:bg-gradient-to-r lg:from-[#05070B] lg:via-[#05070B]/88 lg:to-transparent"
+          className="pointer-events-none hidden lg:block lg:absolute lg:inset-y-0 lg:left-0 lg:z-[3] lg:w-[50%] lg:bg-gradient-to-r lg:from-white lg:from-45% lg:via-white/95 lg:via-75% lg:to-transparent"
         />
 
-        {/* Editorial Headline & Monochrome Video-Style CTAs */}
+        {/* Editorial Headline & Crisp Studio CTAs */}
         <div className="relative z-10 mx-auto max-w-7xl px-4 pt-6 pb-20 sm:px-6 lg:pointer-events-none lg:flex lg:h-full lg:flex-col lg:justify-center lg:px-14 lg:pt-0 lg:pb-24">
           <div className="lg:pointer-events-auto lg:max-w-[430px]">
             <AnimatePresence mode="wait">
@@ -318,12 +318,12 @@ export function HeroShowroom({
                 exit={{ opacity: 0.2, y: -6 }}
                 transition={{ duration: 0.22 }}
               >
-                <p className="text-[11px] font-bold tracking-[0.2em] text-[#F59E0B] uppercase">
+                <p className="text-[11px] font-bold tracking-[0.2em] text-[#D32F2F] uppercase">
                   {assembly.stage.kicker}
                 </p>
 
                 <h1
-                  className="mt-2.5 whitespace-pre-line font-display font-bold uppercase tracking-tight text-white"
+                  className="mt-2.5 whitespace-pre-line font-display font-bold uppercase tracking-tight text-[#0F172A]"
                   style={{
                     fontSize: 'clamp(2.05rem, 3.6vw, 3.35rem)',
                     lineHeight: 0.98,
@@ -332,39 +332,39 @@ export function HeroShowroom({
                   {assembly.stage.headline}
                 </h1>
 
-                <p className="mt-3.5 text-sm leading-relaxed text-zinc-300">
+                <p className="mt-3.5 text-sm leading-relaxed text-slate-600">
                   {assembly.stage.subline}
                 </p>
               </motion.div>
             </AnimatePresence>
 
             {/* Clean Active Model Telemetry Line */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-white/10 py-3">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-3">
               <div>
-                <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                   Active Model
                 </p>
-                <p className="font-display text-lg font-bold tracking-wide text-white uppercase">
+                <p className="font-display text-lg font-bold tracking-wide text-[#0F172A] uppercase">
                   {activeVehicle.shortTitle}
                 </p>
               </div>
-              <div className="h-7 w-px bg-white/10" aria-hidden="true" />
+              <div className="h-7 w-px bg-slate-200" aria-hidden="true" />
               <div>
-                <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                   {activeVehicle.priceNote}
                 </p>
-                <p className="font-mono text-base font-semibold text-white tabular-nums">
+                <p className="font-mono text-base font-semibold text-[#D32F2F] tabular-nums">
                   {formatPKR(activeVehicle.pricePkr)}
                 </p>
               </div>
               {activeVehicle.heroMetrics[0] && (
                 <>
-                  <div className="hidden h-7 w-px bg-white/10 sm:block" aria-hidden="true" />
+                  <div className="hidden h-7 w-px bg-slate-200 sm:block" aria-hidden="true" />
                   <div className="hidden sm:block">
-                    <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                       {activeVehicle.heroMetrics[0].label}
                     </p>
-                    <p className="text-xs font-semibold text-zinc-200">
+                    <p className="text-xs font-semibold text-slate-700">
                       {activeVehicle.heroMetrics[0].value}
                     </p>
                   </div>
@@ -372,14 +372,14 @@ export function HeroShowroom({
               )}
             </div>
 
-            {/* Primary White Pill CTA with Dark Circular Arrow Icon (Matches Sample Video) */}
+            {/* Primary CTA with Crimson Arrow Icon */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <a
                 href="#vehicles"
-                className="inline-flex items-center gap-3 rounded-full bg-white py-1.5 pr-1.5 pl-5 text-sm font-bold text-slate-950 shadow-lg transition-transform hover:scale-[1.02] hover:bg-zinc-100 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex items-center gap-3 rounded-full bg-[#0F172A] py-1.5 pr-1.5 pl-5 text-sm font-bold text-white shadow-md transition-transform hover:scale-[1.02] hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A]"
               >
                 <span>Explore Lineup</span>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-white">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#D32F2F] text-white">
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </a>
@@ -387,7 +387,7 @@ export function HeroShowroom({
               <button
                 type="button"
                 onClick={() => onInspectVehicle(activeVehicle)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/10 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-slate-400 hover:bg-slate-50 whitespace-nowrap shrink-0"
               >
                 <span>Full Specs</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -395,9 +395,9 @@ export function HeroShowroom({
 
               <a
                 href="#installment-plan"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/35 hover:text-white whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-[#0F172A] whitespace-nowrap shrink-0"
               >
-                <Calculator className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+                <Calculator className="h-3.5 w-3.5 text-[#D32F2F]" aria-hidden="true" />
                 <span>PKR Plan</span>
               </a>
             </div>
@@ -405,7 +405,7 @@ export function HeroShowroom({
         </div>
 
         {/* Bottom HUD Bar: Flagship Switcher, Scroll Progress Dots & Studio Controls Toggle */}
-        <div className="relative z-20 border-t border-white/10 bg-[#05070B]/95 px-4 py-3 lg:absolute lg:inset-x-0 lg:bottom-0 lg:border-t-0 lg:bg-transparent lg:px-8 lg:pb-4">
+        <div className="relative z-20 border-t border-slate-200 bg-white/95 px-4 py-3 lg:absolute lg:inset-x-0 lg:bottom-0 lg:border-t-0 lg:bg-transparent lg:px-8 lg:pb-4">
           {/* Expandable Studio Camera/Finish Drawer */}
           <AnimatePresence>
             {studioDrawerOpen && (
@@ -414,7 +414,7 @@ export function HeroShowroom({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.18 }}
-                className="mx-auto mb-3 max-w-4xl rounded-2xl border border-white/15 bg-[#0A0D14]/95 p-3 shadow-2xl"
+                className="mx-auto mb-3 max-w-4xl rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-md"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {/* All 8 Models Dropdown + 3D/Photo Toggle */}
@@ -426,7 +426,7 @@ export function HeroShowroom({
                       id="hero-all-model-select"
                       value={activeVehicle.id}
                       onChange={(e) => onSelectHeroVehicle(e.target.value)}
-                      className="rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs font-semibold text-zinc-100 focus:border-white focus:outline-none"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#D32F2F] focus:outline-none"
                     >
                       {vehicles.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -438,7 +438,7 @@ export function HeroShowroom({
                     <div
                       role="group"
                       aria-label="Showroom view mode"
-                      className="inline-flex items-center rounded-lg bg-black p-0.5 ring-1 ring-white/15"
+                      className="inline-flex items-center rounded-lg bg-slate-100 p-0.5 ring-1 ring-slate-200"
                     >
                       <button
                         type="button"
@@ -446,8 +446,8 @@ export function HeroShowroom({
                         onClick={() => setViewMode('3d')}
                         className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                           viewMode === '3d'
-                            ? 'bg-white text-black'
-                            : 'text-zinc-300 hover:text-white'
+                            ? 'bg-[#0F172A] text-white'
+                            : 'text-slate-600 hover:text-[#0F172A]'
                         }`}
                       >
                         <Box className="h-3.5 w-3.5" aria-hidden="true" />
@@ -459,8 +459,8 @@ export function HeroShowroom({
                         onClick={() => setViewMode('photo')}
                         className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold ${
                           viewMode === 'photo'
-                            ? 'bg-white text-black'
-                            : 'text-zinc-300 hover:text-white'
+                            ? 'bg-[#0F172A] text-white'
+                            : 'text-slate-600 hover:text-[#0F172A]'
                         }`}
                       >
                         <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -474,9 +474,9 @@ export function HeroShowroom({
                     <div
                       role="group"
                       aria-label="Hero 3D color selector"
-                      className="flex items-center gap-2 rounded-lg bg-black px-2.5 py-1 ring-1 ring-white/15"
+                      className="flex items-center gap-2 rounded-lg bg-slate-100 px-2.5 py-1 ring-1 ring-slate-200"
                     >
-                      <span className="text-[11px] font-semibold text-zinc-400">
+                      <span className="text-[11px] font-semibold text-slate-600">
                         Finish:
                       </span>
                       {activeVehicle.colorVariants.map((variant) => {
@@ -490,8 +490,8 @@ export function HeroShowroom({
                             onClick={() => onSelectCareeraColor(variant.id)}
                             className={`flex h-6 w-6 items-center justify-center rounded-full border transition-transform ${
                               isSelected
-                                ? 'scale-110 border-white ring-2 ring-white/50'
-                                : 'border-white/40 hover:scale-105'
+                                ? 'scale-110 border-[#0F172A] ring-2 ring-[#D32F2F]/40'
+                                : 'border-slate-300 hover:scale-105'
                             }`}
                             style={{
                               background: `linear-gradient(135deg, ${variant.swatchHex} 60%, ${variant.accentHex} 60%)`,
@@ -508,11 +508,11 @@ export function HeroShowroom({
                 </div>
 
                 {/* Camera Angles & Explode/Spin Controls */}
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
                   <div
                     role="group"
                     aria-label="3D camera viewpoints"
-                    className="flex flex-wrap items-center gap-1 rounded-lg bg-black p-1 ring-1 ring-white/10"
+                    className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 ring-1 ring-slate-200"
                   >
                     {CAMERA_PRESET_ORDER.map((presetId) => {
                       const preset = CAMERA_PRESETS[presetId];
@@ -527,7 +527,7 @@ export function HeroShowroom({
                           className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-40 ${
                             active
                               ? 'bg-[#D32F2F] text-white'
-                              : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                              : 'text-slate-700 hover:bg-white hover:text-[#0F172A]'
                           }`}
                         >
                           {preset.label}
@@ -544,8 +544,8 @@ export function HeroShowroom({
                       onClick={handleToggleExplodedShortcut}
                       className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors disabled:opacity-40 ${
                         assembly.explodedFactor > 0.25
-                          ? 'border-sky-400 bg-sky-400 text-slate-950'
-                          : 'border-white/20 bg-black text-zinc-200 hover:border-white/40'
+                          ? 'border-sky-600 bg-sky-600 text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                       }`}
                     >
                       <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -561,8 +561,8 @@ export function HeroShowroom({
                       onClick={() => setHeadlightsOn((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-40 ${
                         headlightsOn
-                          ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                          : 'border-white/20 bg-black text-zinc-300 hover:border-white/40'
+                          ? 'border-amber-400 bg-amber-50 text-amber-800'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                       }`}
                     >
                       <Lightbulb className="h-3 w-3" aria-hidden="true" />
@@ -576,8 +576,8 @@ export function HeroShowroom({
                       onClick={() => setSpinWheels((prev) => !prev)}
                       className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-40 ${
                         spinWheels
-                          ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-200'
-                          : 'border-white/20 bg-black text-zinc-300 hover:border-white/40'
+                          ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
                       }`}
                     >
                       <Disc className="h-3 w-3" aria-hidden="true" />
@@ -589,16 +589,16 @@ export function HeroShowroom({
                       aria-pressed={autoSpin3D}
                       disabled={viewMode !== '3d'}
                       onClick={() => setAutoSpin3D((prev) => !prev)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 whitespace-nowrap disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-slate-400 whitespace-nowrap disabled:opacity-40"
                     >
                       {autoSpin3D ? (
                         <>
-                          <Pause className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
+                          <Pause className="h-3 w-3 text-[#D32F2F]" aria-hidden="true" />
                           <span>Pause Spin</span>
                         </>
                       ) : (
                         <>
-                          <Play className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                          <Play className="h-3 w-3 text-emerald-600" aria-hidden="true" />
                           <span>Spin</span>
                         </>
                       )}
@@ -609,7 +609,7 @@ export function HeroShowroom({
                       disabled={viewMode !== '3d'}
                       onClick={handleResetView}
                       aria-label="Reset 3D camera and view"
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-black px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:border-white/40 whitespace-nowrap disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-slate-400 whitespace-nowrap disabled:opacity-40"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       <span>Reset</span>
@@ -627,7 +627,7 @@ export function HeroShowroom({
               <div
                 role="tablist"
                 aria-label="Flagship showroom vehicles"
-                className="flex flex-wrap items-center gap-1 rounded-full border border-white/15 bg-black/75 p-1"
+                className="flex flex-wrap items-center gap-1 rounded-full border border-slate-200 bg-white/95 p-1 shadow-sm"
               >
                 {flagshipModels.map((model) => {
                   const isActive = model.id === activeVehicle.id;
@@ -643,8 +643,8 @@ export function HeroShowroom({
                       onClick={() => onSelectHeroVehicle(model.id)}
                       className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'bg-white text-black'
-                          : 'text-zinc-300 hover:text-white'
+                          ? 'bg-[#0F172A] text-white'
+                          : 'text-slate-600 hover:text-[#0F172A]'
                       }`}
                     >
                       {tabLabel}
@@ -657,9 +657,9 @@ export function HeroShowroom({
                 type="button"
                 aria-expanded={studioDrawerOpen}
                 onClick={() => setStudioDrawerOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-3 py-1.5 text-[11px] font-semibold text-zinc-200 transition-colors hover:border-white/40 hover:text-white whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:text-[#0F172A] whitespace-nowrap"
               >
-                <SlidersHorizontal className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
+                <SlidersHorizontal className="h-3 w-3 text-[#D32F2F]" aria-hidden="true" />
                 <span>{studioDrawerOpen ? 'Hide 3D Tools' : '3D Controls'}</span>
               </button>
 
@@ -668,10 +668,10 @@ export function HeroShowroom({
                   type="button"
                   aria-pressed={headlightsOn}
                   onClick={() => setHeadlightsOn((prev) => !prev)}
-                  className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                  className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold shadow-sm transition-colors whitespace-nowrap ${
                     headlightsOn
-                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
-                      : 'border-white/15 bg-black/75 text-zinc-300 hover:border-white/35'
+                      ? 'border-amber-300 bg-amber-50 text-amber-800'
+                      : 'border-slate-200 bg-white/95 text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   <Lightbulb className="h-3 w-3" aria-hidden="true" />
@@ -681,12 +681,12 @@ export function HeroShowroom({
             </div>
 
             {/* Center: Video-Style Downward Scroll Cue & 4-Stage Progress Dots */}
-            <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/85 px-3.5 py-1.5">
-              <span className="hidden items-center gap-1 text-[11px] font-semibold tracking-wider text-zinc-200 uppercase xl:inline-flex">
-                <ChevronDown className="h-3.5 w-3.5 text-[#F59E0B]" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1.5 shadow-sm">
+              <span className="hidden items-center gap-1 text-[11px] font-semibold tracking-wider text-slate-700 uppercase xl:inline-flex">
+                <ChevronDown className="h-3.5 w-3.5 text-[#D32F2F]" aria-hidden="true" />
                 <span>{assembly.stage.label}</span>
               </span>
-              <span className="hidden h-3 w-px bg-white/15 xl:block" aria-hidden="true" />
+              <span className="hidden h-3 w-px bg-slate-200 xl:block" aria-hidden="true" />
               <div
                 role="group"
                 aria-label="Assembly stages"
@@ -703,8 +703,8 @@ export function HeroShowroom({
                       onClick={() => jumpToStage(stageItem.index)}
                       className={`h-2 rounded-full transition-all ${
                         active
-                          ? 'w-7 bg-white'
-                          : 'w-2 bg-zinc-600 hover:bg-zinc-400'
+                          ? 'w-7 bg-[#D32F2F]'
+                          : 'w-2 bg-slate-300 hover:bg-slate-400'
                       }`}
                     />
                   );
@@ -712,14 +712,14 @@ export function HeroShowroom({
               </div>
             </div>
 
-            {/* Right: Video Bottom-Right Monochrome Book Now Action */}
+            {/* Right: Bottom-Right Book Now Action */}
             <a
               href={quickBookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/95 px-4 py-1.5 text-xs font-bold text-slate-950 shadow-md transition-colors hover:bg-white whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#0F172A] px-4 py-1.5 text-xs font-bold text-white shadow-md transition-colors hover:bg-slate-800 whitespace-nowrap"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[#D32F2F]" aria-hidden="true" />
+              <MessageCircle className="h-3.5 w-3.5 text-[#F87171]" aria-hidden="true" />
               <span>Book Now</span>
             </a>
           </div>
